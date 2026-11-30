@@ -67,11 +67,11 @@ export class PrnConfirmRejectPage extends BasePage {
     await expect(this.errorSummary).toBeVisible()
     await expect(
       this.errorSummary.getByRole('link', {
-        name: 'You must choose an option'
+        name: 'Select yes or no'
       })
     ).toBeVisible()
     await expect(this.page.locator('.govuk-error-message')).toContainText(
-      'You must choose an option'
+      'Select yes or no'
     )
   }
 
