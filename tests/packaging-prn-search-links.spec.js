@@ -1,0 +1,176 @@
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { test, expect } from '../fixtures/pages.fixture.js'
+import {
+  skipUnlessFeatureFlagEnabled,
+  skipUnlessEnabled,
+  FEATURE_MANAGE_OBLIGATIONS
+} from '../utils/environment-features.js'
+import {
+  getComplianceRecordUrl,
+  getObligationsUrl,
+  usesPackagingEntryPoint
+} from '../utils/journey-entry-point.js'
+import { getComplianceYear } from '../utils/journey-clock.js'
+import { logJourney } from '../utils/journey-log.js'
+import { reportSkippedSteps } from '../utils/skipped-steps.js'
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
+const AUTH_DIR = path.join(__dirname, '..', 'playwright', '.auth')
+
+// Until the PRN and PERN search is rebuilt on CDP, these links open the Azure
+// Packaging search, with the year, Welsh when chosen, and the page to come
+// back to.
+const PACKAGING_SEARCH_PATH = '/report-data/view-awaiting-acceptance'
+
+const ACCOUNTS = [
+  { account: 'dp', label: 'Producer (DP)', authFile: 'dp.json' },
+  { account: 'cso', label: 'Compliance scheme (CSO)', authFile: 'cso.json' }
+]
+
+const LANGUAGES = [
+  {
+    lang: 'en',
+    searchHeading: /^search prns and perns$/i,
+    manageLink: 'View all PRNs and PERNs',
+    recordLink: 'View PRNs and PERNs issued in 2025'
+  },
+  {
+    lang: 'cy',
+    searchHeading: /^chwilio prns a perns$/i,
+    manageLink: 'Gweld yr holl PERNs a PRNs',
+    recordLink: 'Gweld PRNs a PERNs a roddwyd yn 2025'
+  }
+]
+
+function withLang(url, lang) {
+  const result = new URL(url)
+  if (lang === 'cy') {
+    result.searchParams.set('lang', 'cy')
+  }
+  return result.toString()
+}
+
+async function readSearchLink(page, name) {
+  const link = page.getByRole('link', { name, exact: true })
+  await expect(link).toBeVisible()
+  return new URL(await link.getAttribute('href'), page.url())
+}
+
+let packagingSearchVisited = null
+
+async function followAndComeBack(page, { searchUrl, cameFrom, searchHeading }) {
+  packagingSearchVisited = searchUrl.href
+  await page.goto(searchUrl.href, { timeout: 60_000 })
+  await expect(page.getByRole('heading', { name: searchHeading })).toBeVisible()
+
+  const back = page.locator('a.govuk-back-link')
+  await expect(back).toHaveAttribute('href', cameFrom)
+  await Promise.all([
+    page.waitForURL((url) => url.href === cameFrom, { timeout: 60_000 }),
+    back.click()
+  ])
+}
+
+for (const { account, label, authFile } of ACCOUNTS) {
+  test.describe(`Links to the Packaging PRN and PERN search - ${label}`, () => {
+    test.use({ storageState: path.join(AUTH_DIR, authFile) })
+
+    test.beforeEach(() => {
+      skipUnlessFeatureFlagEnabled(FEATURE_MANAGE_OBLIGATIONS)
+      skipUnlessEnabled(
+        !usesPackagingEntryPoint(),
+        'The links are on the CDP obligations pages, opened directly'
+      )
+    })
+
+    // Both services keep the chosen language in the session, and every test
+    // reuses the saved sign-in session, so English is switched back afterwards.
+    test.afterEach(async ({ page }) => {
+      const english = new URL(getObligationsUrl(account, getComplianceYear()))
+      english.searchParams.set('lang', 'en')
+      await page.goto(english.toString(), { timeout: 60_000 })
+      if (packagingSearchVisited) {
+        const packaging = new URL(packagingSearchVisited)
+        await page.goto(`${packaging.origin}${packaging.pathname}?lang=en`, {
+          timeout: 60_000
+        })
+        packagingSearchVisited = null
+      }
+    })
+
+    for (const { lang, searchHeading, manageLink, recordLink } of LANGUAGES) {
+      test(`'${manageLink}' on Manage your recycling obligations opens the search for the year, and Back returns (${lang})`, async ({
+        page
+      }) => {
+        const year = getComplianceYear()
+        await page.goto(withLang(getObligationsUrl(account, year), lang), {
+          timeout: 60_000
+        })
+        const cameFrom = page.url()
+
+        const searchUrl =
+          await test.step('the link carries the year, the language and the way back', async () => {
+            const url = await readSearchLink(page, manageLink)
+            logJourney(test.info(), `Search link: ${url.href}`)
+
+            expect(url.pathname).toBe(PACKAGING_SEARCH_PATH)
+            expect(url.searchParams.get('year')).toBe(String(year))
+            expect(url.searchParams.get('lang')).toBe(
+              lang === 'cy' ? 'cy' : null
+            )
+            expect(url.searchParams.get('returnUrl')).toBe(cameFrom)
+            return url
+          })
+
+        await openOrReportSkipped(page, { searchUrl, cameFrom, searchHeading })
+      })
+
+      test(`'${recordLink}' on the 2025 compliance record opens the search, and Back returns (${lang})`, async ({
+        page
+      }) => {
+        await page.goto(withLang(getComplianceRecordUrl(account), lang), {
+          timeout: 60_000
+        })
+        const cameFrom = page.url()
+
+        const searchUrl =
+          await test.step('the link carries the language and the way back, and no year', async () => {
+            const url = await readSearchLink(page, recordLink)
+            logJourney(test.info(), `Search link: ${url.href}`)
+
+            expect(url.pathname).toBe(PACKAGING_SEARCH_PATH)
+            // Packaging sends ?year=2025 to its compliance certificate page
+            expect(url.searchParams.has('year')).toBe(false)
+            expect(url.searchParams.get('lang')).toBe(
+              lang === 'cy' ? 'cy' : null
+            )
+            expect(url.searchParams.get('returnUrl')).toBe(cameFrom)
+            return url
+          })
+
+        await openOrReportSkipped(page, { searchUrl, cameFrom, searchHeading })
+      })
+    }
+  })
+}
+
+// The CI stack has no Packaging app, so the frontend's Packaging URL points
+// elsewhere there: the link is checked, and following it is reported skipped.
+async function openOrReportSkipped(
+  page,
+  { searchUrl, cameFrom, searchHeading }
+) {
+  /* eslint-disable playwright/no-conditional-in-test -- entry-point routing: only a stack with the Packaging app can open its search page */
+  if (searchUrl.pathname === PACKAGING_SEARCH_PATH) {
+    await test.step('the search opens in the same language, and Back returns to the page', async () => {
+      await followAndComeBack(page, { searchUrl, cameFrom, searchHeading })
+    })
+  } else {
+    await reportSkippedSteps(
+      'follow the link to the Packaging search and come back',
+      `This stack has no Azure Packaging app: the link points at ${searchUrl.origin}${searchUrl.pathname}.`
+    )
+  }
+  /* eslint-enable playwright/no-conditional-in-test */
+}
