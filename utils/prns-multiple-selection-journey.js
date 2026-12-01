@@ -47,6 +47,15 @@ const requirePrnData = process.env.ENVIRONMENT === 'local'
 const PACKAGING_SEARCH_PATH = '/report-data/view-awaiting-acceptance'
 const SEARCH_PAGE_HEADING = /^search prns and perns$/i
 
+// The Packaging search with nothing typed, sorted or filtered. The link may
+// carry the obligation year, the language and the way back, which are not
+// filters.
+function expectNoSearchFilters(url) {
+  for (const filter of ['search', 'sortBy', 'filterBy', 'page']) {
+    expect(url.searchParams.has(filter), `${filter} in ${url.href}`).toBe(false)
+  }
+}
+
 // Every PRN number on every page of the list.
 async function readListedNumbers(prnsListPage) {
   const numbers = (await prnsListPage.readPrnRows()).map((row) => row.number)
@@ -376,13 +385,20 @@ export function defineMultipleSelectionJourneys({
         assertNoAccessibilityIssues()
       })
 
+      const confirmationUrl = new URL(page.url())
       const searchUrl =
-        await test.step('AC5 — the search link opens the search page with no filters', async () => {
+        await test.step('AC5 — the search link opens the search page with no filters, for the year, with the way back', async () => {
           const url = await prnsAcceptedSelectionPage.readSearchLinkUrl()
           logJourney(test.info(), `Search PRNs and PERNs: ${url.href}`)
 
           expect(url.pathname).toMatch(/\/view-awaiting-acceptance$/)
-          expect(url.search).toBe('')
+          expectNoSearchFilters(url)
+          expect(url.searchParams.get('year')).toBe(String(YEAR))
+          // The confirmation page, so Packaging's Back link returns to it
+          const back = new URL(url.searchParams.get('returnUrl'))
+          expect(`${back.pathname}${back.search}`).toBe(
+            `${confirmationUrl.pathname}${confirmationUrl.search}`
+          )
           return url
         })
 
@@ -445,7 +461,7 @@ export function defineMultipleSelectionJourneys({
           await expect(
             page.getByRole('heading', { name: SEARCH_PAGE_HEADING })
           ).toBeVisible()
-          expect(new URL(page.url()).search).toBe('')
+          expectNoSearchFilters(new URL(page.url()))
         })
       } else {
         await reportSkippedSteps(
