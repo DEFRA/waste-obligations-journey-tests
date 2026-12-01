@@ -114,7 +114,8 @@ for (const { account, label, authFile } of ACCOUNTS) {
             const url = await readSearchLink(page, manageLink)
             logJourney(test.info(), `Search link: ${url.href}`)
 
-            expect(url.pathname).toBe(PACKAGING_SEARCH_PATH)
+            // Packaging's own path on a stack with the Packaging app
+            expect(url.pathname).toMatch(/\/view-awaiting-acceptance$/)
             expect(url.searchParams.get('year')).toBe(String(year))
             expect(url.searchParams.get('lang')).toBe(
               lang === 'cy' ? 'cy' : null
@@ -139,7 +140,8 @@ for (const { account, label, authFile } of ACCOUNTS) {
             const url = await readSearchLink(page, recordLink)
             logJourney(test.info(), `Search link: ${url.href}`)
 
-            expect(url.pathname).toBe(PACKAGING_SEARCH_PATH)
+            // Packaging's own path on a stack with the Packaging app
+            expect(url.pathname).toMatch(/\/view-awaiting-acceptance$/)
             // Packaging sends ?year=2025 to its compliance certificate page
             expect(url.searchParams.has('year')).toBe(false)
             expect(url.searchParams.get('lang')).toBe(
