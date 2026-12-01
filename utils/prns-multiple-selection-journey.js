@@ -395,10 +395,9 @@ export function defineMultipleSelectionJourneys({
           expectNoSearchFilters(url)
           expect(url.searchParams.get('year')).toBe(String(YEAR))
           // The confirmation page, so Packaging's Back link returns to it
-          const back = new URL(url.searchParams.get('returnUrl'))
-          expect(`${back.pathname}${back.search}`).toBe(
-            `${confirmationUrl.pathname}${confirmationUrl.search}`
-          )
+          const returnUrl = url.searchParams.get('returnUrl')
+          expect(returnUrl, 'returnUrl on the search link').toBeTruthy()
+          expect(new URL(returnUrl).href).toBe(confirmationUrl.href)
           return url
         })
 
