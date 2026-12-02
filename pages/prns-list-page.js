@@ -309,6 +309,17 @@ export class PrnsListPage extends BasePage {
     ).toBeVisible()
   }
 
+  // What a basic user sees: the notes, with nothing to tick and no button to accept them.
+  async expectNothingToSelect() {
+    await expect(
+      this.page.locator('table.app-prns-table tbody tr').first()
+    ).toBeVisible()
+    await expect(
+      this.page.locator('table.app-prns-table input[type="checkbox"]')
+    ).toHaveCount(0)
+    await expect(this.acceptSelectedButton).toHaveCount(0)
+  }
+
   async expectAcceptSelectedButtonVisible() {
     await expect(this.acceptSelectedButton).toBeVisible()
   }

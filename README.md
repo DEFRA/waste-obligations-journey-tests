@@ -338,14 +338,16 @@ Configure these repository secrets for manual runs. A repository calling the reu
 
 The composite action used by service pull requests executes in the calling repository, so secrets configured here are not automatically available to it. Configure the same names in all calling service repositories, or preferably as organisation-level Actions secrets restricted to this repository and all calling service repositories. The service-repository READMEs link here as the canonical contract; do not duplicate the values in source control.
 
-| Secret                                         | Purpose                                                                                           |
-| ---------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `EPR_USER_EMAIL`                               | Direct producer journey-account email address.                                                    |
-| `EPR_USER_PASSWORD`                            | Direct producer journey-account password.                                                         |
-| `EPR_CSO_USER_EMAIL`                           | Compliance-scheme journey-account email address.                                                  |
-| `EPR_CSO_USER_PASSWORD`                        | Compliance-scheme journey-account password.                                                       |
-| `WASTE_OBLIGATIONS_FRONTEND_B2C_CLIENT_SECRET` | Azure AD B2C application client secret used by the frontend.                                      |
-| `GOVUK_NOTIFY_API_KEY`                         | Format-valid dummy GOV.UK Notify key injected into the WireMock-backed Waste Obligations service. |
+| Secret                                                    | Purpose                                                                                                  |
+| --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `EPR_USER_EMAIL`                                          | Direct producer journey-account email address.                                                           |
+| `EPR_USER_PASSWORD`                                       | Direct producer journey-account password.                                                                |
+| `EPR_CSO_USER_EMAIL`                                      | Compliance-scheme journey-account email address.                                                         |
+| `EPR_CSO_USER_PASSWORD`                                   | Compliance-scheme journey-account password.                                                              |
+| `EPR_BASIC_USER_EMAIL`, `EPR_BASIC_USER_PASSWORD`         | Optional: a basic (read-only) user of the direct producer. `basic-user-prns.spec.js` skips without it.   |
+| `EPR_CSO_BASIC_USER_EMAIL`, `EPR_CSO_BASIC_USER_PASSWORD` | Optional: a basic (read-only) user of the compliance scheme. `basic-user-prns.spec.js` skips without it. |
+| `WASTE_OBLIGATIONS_FRONTEND_B2C_CLIENT_SECRET`            | Azure AD B2C application client secret used by the frontend.                                             |
+| `GOVUK_NOTIFY_API_KEY`                                    | Format-valid dummy GOV.UK Notify key injected into the WireMock-backed Waste Obligations service.        |
 
 The caller's journey job also needs `contents: read` and `id-token: write`. Docker login derives the CDP role name from the caller repository, so the roles `github-waste-obligations-build-role`, `github-waste-obligations-frontend-build-role` and `github-packaging-waste-proxy-build-role` must be available to their respective workflows. These role permissions are not GitHub secrets.
 
