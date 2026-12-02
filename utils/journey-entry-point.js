@@ -211,6 +211,12 @@ export function getObligationsUrl(account, year) {
   return accountUrl(account, '/obligations', year)
 }
 
+// The CDP record page for 2025 and earlier, where the certificate or statement
+// was processed outside the service, for the producer or the compliance scheme.
+export function getComplianceRecordUrl(account) {
+  return accountUrl(account, '/obligations/compliance-record')
+}
+
 // The CDP Choose a year page, which leads on to that year's obligations page,
 // for the producer or the compliance scheme.
 export function getObligationsChooseYearUrl(account) {
