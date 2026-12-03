@@ -73,6 +73,57 @@ async function followAndComeBack(page, { searchUrl, cameFrom, searchHeading }) {
   ])
 }
 
+// A note the search opens on CDP is marked as from the search, and its Back link
+// opens the search for the note's year, in the user's language.
+async function openANoteAndComeBack(page, { searchUrl, searchHeading, lang }) {
+  await page.goto(searchUrl.href, { timeout: 60_000 })
+  await expect(page.getByRole('heading', { name: searchHeading })).toBeVisible()
+
+  const noteLink = page.locator('a[href*="from=search"]').first()
+  /* eslint-disable playwright/no-conditional-in-test -- data and flag dependent: only a search listing a note on CDP can open one */
+  if ((await noteLink.count()) === 0) {
+    await reportSkippedSteps(
+      'open a note from the search and go Back to the search',
+      'The search lists no note that opens on CDP (ShowPrnsOnCdp off, or no awaiting, accepted or rejected notes).'
+    )
+    return
+  }
+  /* eslint-enable playwright/no-conditional-in-test */
+
+  await test.step('a note opened from the search goes Back to the search', async () => {
+    const noteUrl = new URL(await noteLink.getAttribute('href'), page.url())
+    logJourney(test.info(), `Note link: ${noteUrl.href}`)
+
+    await Promise.all([
+      page.waitForURL((url) => url.pathname === noteUrl.pathname, {
+        timeout: 60_000
+      }),
+      noteLink.click()
+    ])
+
+    const back = page.locator('a.govuk-back-link')
+    const backUrl = new URL(await back.getAttribute('href'), page.url())
+    logJourney(test.info(), `Back link: ${backUrl.href}`)
+    expect(`${backUrl.origin}${backUrl.pathname}`).toBe(
+      `${searchUrl.origin}${searchUrl.pathname}`
+    )
+    expect(backUrl.searchParams.get('year')).toBe(
+      noteUrl.searchParams.get('year')
+    )
+    expect(backUrl.searchParams.get('lang')).toBe(lang === 'cy' ? 'cy' : null)
+
+    await Promise.all([
+      page.waitForURL((url) => url.pathname === searchUrl.pathname, {
+        timeout: 60_000
+      }),
+      back.click()
+    ])
+    await expect(
+      page.getByRole('heading', { name: searchHeading })
+    ).toBeVisible()
+  })
+}
+
 for (const { account, label, authFile } of ACCOUNTS) {
   test.describe(`Links to the Packaging PRN and PERN search - ${label}`, () => {
     test.use({ storageState: path.join(AUTH_DIR, authFile) })
@@ -125,7 +176,12 @@ for (const { account, label, authFile } of ACCOUNTS) {
             return url
           })
 
-        await openOrReportSkipped(page, { searchUrl, cameFrom, searchHeading })
+        await openOrReportSkipped(page, {
+          searchUrl,
+          cameFrom,
+          searchHeading,
+          lang
+        })
       })
 
       test(`'${recordLink}' on the 2025 compliance record opens the search, and Back returns (${lang})`, async ({
@@ -152,7 +208,12 @@ for (const { account, label, authFile } of ACCOUNTS) {
             return url
           })
 
-        await openOrReportSkipped(page, { searchUrl, cameFrom, searchHeading })
+        await openOrReportSkipped(page, {
+          searchUrl,
+          cameFrom,
+          searchHeading,
+          lang
+        })
       })
     }
   })
@@ -198,6 +259,8 @@ for (const { account, label, authFile } of ACCOUNTS) {
         await followAndComeBack(page, { searchUrl, cameFrom, searchHeading })
         await obligationsPage.expectLoadedForYear(year)
       })
+
+      await openANoteAndComeBack(page, { searchUrl, searchHeading, lang: 'en' })
     })
 
     test(`'${recordLink}' opens the search from the 2025 compliance record, and Back returns`, async ({
@@ -226,6 +289,8 @@ for (const { account, label, authFile } of ACCOUNTS) {
         await followAndComeBack(page, { searchUrl, cameFrom, searchHeading })
         await complianceRecordPage.expectLoadedFor(2025, account)
       })
+
+      await openANoteAndComeBack(page, { searchUrl, searchHeading, lang: 'en' })
     })
   })
 }
@@ -234,16 +299,18 @@ for (const { account, label, authFile } of ACCOUNTS) {
 // elsewhere there: the link is checked, and following it is reported skipped.
 async function openOrReportSkipped(
   page,
-  { searchUrl, cameFrom, searchHeading }
+  { searchUrl, cameFrom, searchHeading, lang }
 ) {
   /* eslint-disable playwright/no-conditional-in-test -- entry-point routing: only a stack with the Packaging app can open its search page */
   if (searchUrl.pathname === PACKAGING_SEARCH_PATH) {
     await test.step('the search opens in the same language, and Back returns to the page', async () => {
       await followAndComeBack(page, { searchUrl, cameFrom, searchHeading })
     })
+
+    await openANoteAndComeBack(page, { searchUrl, searchHeading, lang })
   } else {
     await reportSkippedSteps(
-      'follow the link to the Packaging search and come back',
+      'follow the link to the Packaging search and come back, and open a note from it',
       `This stack has no Azure Packaging app: the link points at ${searchUrl.origin}${searchUrl.pathname}.`
     )
   }
