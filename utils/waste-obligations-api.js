@@ -120,6 +120,11 @@ export async function listRejectedPrns(request, orgId) {
   return listPrns(request, orgId, 'Rejected')
 }
 
+// Cancelled notes are not on the browser's awaiting list either.
+export async function listCancelledPrns(request, orgId) {
+  return listPrns(request, orgId, 'Cancelled')
+}
+
 const FETCH_PAGE_SIZE = 100
 
 function reportedPageSize(body) {
