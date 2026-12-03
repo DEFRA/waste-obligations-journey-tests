@@ -16,7 +16,11 @@ import {
   noteType,
   PRN_ACCOUNTS
 } from '../utils/prn-selection.js'
-import { labelsExcludedFromPdf } from '../pages/prn-page.js'
+import {
+  labelsExcludedFromPdf,
+  noteHeading,
+  REPROCESSING_SITE_LABEL
+} from '../pages/prn-page.js'
 
 // MO-442: download the PRN page as a PDF, named after the PRN number, from the
 // awaiting, accepted, rejected and acceptance-confirmation views.
@@ -30,10 +34,16 @@ import { labelsExcludedFromPdf } from '../pages/prn-page.js'
 // `pdftoppm` and `tesseract` are installed. Without them a journey still
 // checks the filename and that the download is a real PDF, and says so.
 
+// The PDF is headed as the note's type, and a PERN's has no reprocessing site.
 function expectPrnPdf(download, prn, options = {}) {
+  const isPern = noteType(prn) === 'PERN'
   return expectPdf(download, prn, {
     ...options,
-    excludes: labelsExcludedFromPdf(prn)
+    includes: [...(options.includes ?? []), noteHeading(prn)],
+    excludes: [
+      ...labelsExcludedFromPdf(prn),
+      ...(isPern ? [REPROCESSING_SITE_LABEL] : [])
+    ]
   })
 }
 
