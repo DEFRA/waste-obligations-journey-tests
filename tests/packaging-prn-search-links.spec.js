@@ -74,7 +74,8 @@ async function followAndComeBack(page, { searchUrl, cameFrom, searchHeading }) {
 }
 
 // A note the search opens on CDP is marked as from the search, and its Back link
-// opens the search for the note's year, in the user's language.
+// opens the search for the note's year, in the user's language, with no way
+// back from the search to the note.
 async function openANoteAndComeBack(page, { searchUrl, searchHeading, lang }) {
   await page.goto(searchUrl.href, { timeout: 60_000 })
   await expect(page.getByRole('heading', { name: searchHeading })).toBeVisible()
@@ -111,6 +112,7 @@ async function openANoteAndComeBack(page, { searchUrl, searchHeading, lang }) {
     expect(noteYear).toMatch(/^\d{4}$/)
     expect(backUrl.searchParams.get('year')).toBe(noteYear)
     expect(backUrl.searchParams.get('lang')).toBe(lang === 'cy' ? 'cy' : null)
+    expect(backUrl.searchParams.has('returnUrl')).toBe(false)
 
     await Promise.all([
       page.waitForURL((url) => url.pathname === searchUrl.pathname, {
@@ -121,6 +123,9 @@ async function openANoteAndComeBack(page, { searchUrl, searchHeading, lang }) {
     await expect(
       page.getByRole('heading', { name: searchHeading })
     ).toBeVisible()
+    await expect(
+      page.locator(`a.govuk-back-link[href*="${noteUrl.pathname}"]`)
+    ).toHaveCount(0)
   })
 }
 
