@@ -48,8 +48,7 @@ const PACKAGING_SEARCH_PATH = '/report-data/view-awaiting-acceptance'
 const SEARCH_PAGE_HEADING = /^search prns and perns$/i
 
 // The Packaging search with nothing typed, sorted or filtered. The link may
-// carry the obligation year, the language and the way back, which are not
-// filters.
+// carry the obligation year and the language, which are not filters.
 function expectNoSearchFilters(url) {
   for (const filter of ['search', 'sortBy', 'filterBy', 'page']) {
     expect(url.searchParams.has(filter), `${filter} in ${url.href}`).toBe(false)
@@ -385,19 +384,15 @@ export function defineMultipleSelectionJourneys({
         assertNoAccessibilityIssues()
       })
 
-      const confirmationUrl = new URL(page.url())
       const searchUrl =
-        await test.step('AC5 — the search link opens the search page with no filters, for the year, with the way back', async () => {
+        await test.step('AC5 — the search link opens the search page with no filters, for the year', async () => {
           const url = await prnsAcceptedSelectionPage.readSearchLinkUrl()
           logJourney(test.info(), `Search PRNs and PERNs: ${url.href}`)
 
           expect(url.pathname).toMatch(/\/view-awaiting-acceptance$/)
           expectNoSearchFilters(url)
           expect(url.searchParams.get('year')).toBe(String(YEAR))
-          // The confirmation page, so Packaging's Back link returns to it
-          const returnUrl = url.searchParams.get('returnUrl')
-          expect(returnUrl, 'returnUrl on the search link').toBeTruthy()
-          expect(new URL(returnUrl).href).toBe(confirmationUrl.href)
+          expect(url.searchParams.has('returnUrl')).toBe(false)
           return url
         })
 
