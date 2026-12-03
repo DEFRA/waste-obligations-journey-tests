@@ -116,14 +116,16 @@ for (const { account, label, emailVar, passwordVar } of BASIC_ACCOUNTS) {
         })
       })
 
-      await test.step('the accept step, opened by its address, is refused', async () => {
-        const url = getPrnUrl(account, prn.id, year)
-        url.pathname = `${url.pathname}/confirm-accept`
-        await page.goto(url.href, { timeout: 60_000 })
-        await expect(
-          page.getByRole('heading', { name: NO_PERMISSION })
-        ).toBeVisible()
-      })
+      for (const action of ['accept', 'reject']) {
+        await test.step(`the ${action} step, opened by its address, is refused`, async () => {
+          const url = getPrnUrl(account, prn.id, year)
+          url.pathname = `${url.pathname}/confirm-${action}`
+          await page.goto(url.href, { timeout: 60_000 })
+          await expect(
+            page.getByRole('heading', { name: NO_PERMISSION })
+          ).toBeVisible()
+        })
+      }
     })
   })
 }
