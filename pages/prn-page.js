@@ -22,6 +22,20 @@ export function rejectThisNoteName(prn) {
   return `Reject this ${noteType(prn)}`
 }
 
+// A PERN is issued by an exporter, so it is named and described as an export
+// recycling note, and it has no reprocessing site.
+export function noteHeading(prn) {
+  return noteType(prn) === 'PERN'
+    ? 'Packaging Waste Export Recycling Note'
+    : 'Packaging recycling note'
+}
+
+export function noteIssuer(prn) {
+  return noteType(prn) === 'PERN' ? 'exporter' : 'reprocessor'
+}
+
+export const REPROCESSING_SITE_LABEL = 'Reprocessing site'
+
 // The action buttons, the reject question's yes option and the download
 // control. The download prefix covers the awaiting and accepted wordings,
 // which share one locator.
@@ -38,8 +52,9 @@ export function labelsExcludedFromPdf(prn) {
 export class PrnPage extends BasePage {
   constructor(page) {
     super(page)
+    // A PRN or a PERN; expectNoteWording checks which.
     this.heading = page.getByRole('heading', {
-      name: /^packaging recycling note$/i
+      name: /^packaging (waste export )?recycling note$/i
     })
   }
 
@@ -67,11 +82,31 @@ export class PrnPage extends BasePage {
     )
   }
 
+  // The heading, who issued the note and the reprocessing site, by note type.
+  async expectNoteWording(prn) {
+    await expect(this.page.getByRole('heading', { level: 1 })).toHaveText(
+      noteHeading(prn)
+    )
+    await expect(this.row('Status meaning')).toContainText(
+      `The ${noteIssuer(prn)} issued the ${noteType(prn)}`
+    )
+    await expect(this.row(REPROCESSING_SITE_LABEL)).toHaveCount(
+      noteType(prn) === 'PERN' ? 0 : 1
+    )
+  }
+
+  row(label) {
+    return this.page
+      .locator('.recycling-note-row')
+      .filter({ has: this.page.locator('label', { hasText: label }) })
+  }
+
   // An awaiting-acceptance PRN or PERN offers Accept and Reject, both links
   // styled as buttons. Nothing here is clicked.
   async expectLoadedForAwaitingPrn(prn) {
     const type = noteType(prn)
     await expect(this.heading).toBeVisible()
+    await this.expectNoteWording(prn)
     // Styled as a heading but rendered as a div, so it has no heading role.
     await expect(this.page.locator('.app-inset-text')).toContainText(
       `${type} number: ${prn.number}`
