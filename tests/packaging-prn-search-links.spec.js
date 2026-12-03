@@ -107,9 +107,9 @@ async function openANoteAndComeBack(page, { searchUrl, searchHeading, lang }) {
     expect(`${backUrl.origin}${backUrl.pathname}`).toBe(
       `${searchUrl.origin}${searchUrl.pathname}`
     )
-    expect(backUrl.searchParams.get('year')).toBe(
-      noteUrl.searchParams.get('year')
-    )
+    const noteYear = noteUrl.searchParams.get('year')
+    expect(noteYear).toMatch(/^\d{4}$/)
+    expect(backUrl.searchParams.get('year')).toBe(noteYear)
     expect(backUrl.searchParams.get('lang')).toBe(lang === 'cy' ? 'cy' : null)
 
     await Promise.all([
