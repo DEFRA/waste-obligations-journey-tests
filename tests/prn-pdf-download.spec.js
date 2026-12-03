@@ -8,6 +8,7 @@ import {
   getOrgId,
   listAcceptedPrns,
   listAwaitingPrns,
+  listCancelledPrns,
   listRejectedPrns
 } from '../utils/waste-obligations-api.js'
 import { expectPdf } from '../utils/pdf-download.js'
@@ -23,7 +24,7 @@ import {
 } from '../pages/prn-page.js'
 
 // MO-442: download the PRN page as a PDF, named after the PRN number, from the
-// awaiting, accepted, rejected and acceptance-confirmation views.
+// awaiting, accepted, rejected, cancelled and acceptance-confirmation views.
 //
 // Nothing is accepted here, except in the opt-in confirmation journey below.
 // The note on each view is chosen by type from the backend, so the journeys
@@ -131,6 +132,34 @@ for (const { account, label, storageState, prnType } of PRN_ACCOUNTS) {
         await prnPage.goto(account, prn)
         await prnPage.dismissCookieBannerIfShown()
         await prnPage.expectLoadedForRejectedPrn(prn)
+      })
+
+      await test.step('the link is at the base of the page', async () => {
+        await prnPage.expectPdfControlAtBase()
+      })
+
+      await test.step('it downloads a PDF named after the number', async () => {
+        await expectPrnPdf(await prnPage.download(prnPage.pdfButton()), prn)
+      })
+    })
+
+    // Any cancelled note: on LOCAL the scheme's cancelled note is a PRN.
+    test('cancelled: the link is at the base of the page and downloads <number>.pdf', async ({
+      request,
+      prnPage
+    }) => {
+      skipUnlessPrnsConfigured()
+
+      const prn = (await listCancelledPrns(request, getOrgId(account))).find(
+        (candidate) => candidate.status === 'Cancelled'
+      )
+      expectSeededOnLocal(prn, 'a cancelled note')
+      test.skip(!prn, 'No cancelled note on this deployed environment')
+
+      await test.step(`open cancelled ${noteType(prn)} ${prn.number}`, async () => {
+        await prnPage.goto(account, prn)
+        await prnPage.dismissCookieBannerIfShown()
+        await prnPage.expectLoadedForCancelledPrn(prn)
       })
 
       await test.step('the link is at the base of the page', async () => {

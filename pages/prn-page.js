@@ -135,6 +135,20 @@ export class PrnPage extends BasePage {
     ).toBeVisible()
   }
 
+  // A cancelled note: the Cancelled status, and nothing to accept or reject.
+  async expectLoadedForCancelledPrn(prn) {
+    await expect(this.heading).toBeVisible()
+    await this.expectLoadedForNumber(prn.number)
+    await expect(this.page.locator('.govuk-notification-banner')).toHaveCount(0)
+    const status = this.page.locator('#status .govuk-tag')
+    await expect(status).toHaveText('Cancelled')
+    await expect(status).toHaveClass(/govuk-tag--yellow/)
+    await expect(this.acceptButton(prn)).toHaveCount(0)
+    await expect(
+      this.page.getByRole('button', { name: rejectThisNoteName(prn) })
+    ).toHaveCount(0)
+  }
+
   // A later visit to a rejected note has no confirmation banner. The banner
   // is only shown immediately after rejecting. The PDF still says
   // "Awaiting cancellation".
