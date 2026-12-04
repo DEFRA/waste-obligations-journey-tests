@@ -196,6 +196,16 @@ not change a shared environment's flags just to make a test pass.
   would. The sort/filter journey asserts filtered membership, each sort order
   and clear-all restoration. Locally, too few rows to verify a check is a
   failure; deployed runs record a warning annotation for each unverified check.
+- Cancellation requests must always use an exact reason recognised by
+  [waste-obligations-notifications](https://github.com/DEFRA/waste-obligations-notifications/blob/main/src/Consumer/Cancellation/CancellationEmailProducer.cs).
+  Keep `CANCELLATION_REASONS` in `data/csoc.data.js` aligned with that service.
+  At the time of writing, the recognised reasons are:
+  - `Not signed by correct person`
+  - `Recycling obligations changed`
+  - `Producer can meet recycling obligations`
+  - `Compliance scheme can meet recycling obligations`
+  - `Producer requested to cancel`
+  - `Compliance scheme requested to cancel`
 - CSOC declarations are not restored from a snapshot. `resetOrgDeclarations`
   deletes the organisation's declarations for a year through the admin DELETE
   API. Specs that need a submitted certificate recreate it through the UI after

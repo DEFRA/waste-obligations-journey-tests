@@ -1,5 +1,9 @@
 import { test, expect } from '../fixtures/pages.fixture.js'
-import { DECLARATION_STATUS, TEST_USER_NAME } from '../data/csoc.data.js'
+import {
+  CANCELLATION_REASONS,
+  DECLARATION_STATUS,
+  TEST_USER_NAME
+} from '../data/csoc.data.js'
 import {
   getOrgId,
   listDeclarations,
@@ -126,7 +130,7 @@ test.describe('CSOC lifecycle journey (CSO)', () => {
         orgId,
         firstId,
         DECLARATION_STATUS.Cancelled,
-        'Journey-test cancel',
+        CANCELLATION_REASONS.SchemeRequested,
         ACCOUNT
       )
     })
@@ -143,7 +147,7 @@ test.describe('CSOC lifecycle journey (CSO)', () => {
       }
       await expectAuditEntry(firstId, {
         action: DECLARATION_STATUS.Cancelled,
-        reason: 'Journey-test cancel'
+        reason: CANCELLATION_REASONS.SchemeRequested
       })
     })
 
