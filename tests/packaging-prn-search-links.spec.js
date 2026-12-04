@@ -20,8 +20,8 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const AUTH_DIR = path.join(__dirname, '..', 'playwright', '.auth')
 
 // Until the PRN and PERN search is rebuilt on CDP, these links open the Azure
-// Packaging search, with the year, Welsh when chosen, and the page to come
-// back to.
+// Packaging search, with the year and Welsh when chosen. The search has no Back
+// link.
 const PACKAGING_SEARCH_PATH = '/report-data/view-awaiting-acceptance'
 
 const ACCOUNTS = [
@@ -60,17 +60,16 @@ async function readSearchLink(page, name) {
 
 let packagingSearchVisited = null
 
-async function followAndComeBack(page, { searchUrl, cameFrom, searchHeading }) {
+async function openSearch(page, { searchUrl, searchHeading }) {
   packagingSearchVisited = searchUrl.href
-  await page.goto(searchUrl.href, { timeout: 60_000 })
-  await expect(page.getByRole('heading', { name: searchHeading })).toBeVisible()
 
-  const back = page.locator('a.govuk-back-link')
-  await expect(back).toHaveAttribute('href', cameFrom)
-  await Promise.all([
-    page.waitForURL((url) => url.href === cameFrom, { timeout: 60_000 }),
-    back.click()
-  ])
+  await test.step('the search opens with no Back link', async () => {
+    await page.goto(searchUrl.href, { timeout: 60_000 })
+    await expect(
+      page.getByRole('heading', { name: searchHeading })
+    ).toBeVisible()
+    await expect(page.locator('a.govuk-back-link')).toHaveCount(0)
+  })
 }
 
 for (const { account, label, authFile } of ACCOUNTS) {
@@ -101,17 +100,16 @@ for (const { account, label, authFile } of ACCOUNTS) {
     })
 
     for (const { lang, searchHeading, manageLink, recordLink } of LANGUAGES) {
-      test(`'${manageLink}' on Manage your recycling obligations opens the search for the year, and Back returns (${lang})`, async ({
+      test(`'${manageLink}' on Manage your recycling obligations opens the search for the year (${lang})`, async ({
         page
       }) => {
         const year = getComplianceYear()
         await page.goto(withLang(getObligationsUrl(account, year), lang), {
           timeout: 60_000
         })
-        const cameFrom = page.url()
 
         const searchUrl =
-          await test.step('the link carries the year, the language and the way back', async () => {
+          await test.step('the link carries the year and the language, and no way back', async () => {
             const url = await readSearchLink(page, manageLink)
             logJourney(test.info(), `Search link: ${url.href}`)
 
@@ -121,23 +119,22 @@ for (const { account, label, authFile } of ACCOUNTS) {
             expect(url.searchParams.get('lang')).toBe(
               lang === 'cy' ? 'cy' : null
             )
-            expect(url.searchParams.get('returnUrl')).toBe(cameFrom)
+            expect(url.searchParams.has('returnUrl')).toBe(false)
             return url
           })
 
-        await openOrReportSkipped(page, { searchUrl, cameFrom, searchHeading })
+        await openOrReportSkipped(page, { searchUrl, searchHeading })
       })
 
-      test(`'${recordLink}' on the 2025 compliance record opens the search, and Back returns (${lang})`, async ({
+      test(`'${recordLink}' on the 2025 compliance record opens the search (${lang})`, async ({
         page
       }) => {
         await page.goto(withLang(getComplianceRecordUrl(account), lang), {
           timeout: 60_000
         })
-        const cameFrom = page.url()
 
         const searchUrl =
-          await test.step('the link carries the language and the way back, and no year', async () => {
+          await test.step('the link carries the language, and no year or way back', async () => {
             const url = await readSearchLink(page, recordLink)
             logJourney(test.info(), `Search link: ${url.href}`)
 
@@ -148,11 +145,11 @@ for (const { account, label, authFile } of ACCOUNTS) {
             expect(url.searchParams.get('lang')).toBe(
               lang === 'cy' ? 'cy' : null
             )
-            expect(url.searchParams.get('returnUrl')).toBe(cameFrom)
+            expect(url.searchParams.has('returnUrl')).toBe(false)
             return url
           })
 
-        await openOrReportSkipped(page, { searchUrl, cameFrom, searchHeading })
+        await openOrReportSkipped(page, { searchUrl, searchHeading })
       })
     }
   })
@@ -175,7 +172,7 @@ for (const { account, label, authFile } of ACCOUNTS) {
 
     const { searchHeading, manageLink, recordLink } = LANGUAGES[0]
 
-    test(`'${manageLink}' opens the search from Manage your recycling obligations, and Back returns`, async ({
+    test(`'${manageLink}' opens the search from Manage your recycling obligations`, async ({
       page,
       landingPage,
       chooseYearPage,
@@ -189,18 +186,15 @@ for (const { account, label, authFile } of ACCOUNTS) {
         await landingPage.openObligations(chooseYearPage, obligationsPage, year)
       })
 
-      const cameFrom = page.url()
       const searchUrl = await readSearchLink(page, manageLink)
       logJourney(test.info(), `Search link: ${searchUrl.href}`)
       expect(searchUrl.pathname).toBe(PACKAGING_SEARCH_PATH)
+      expect(searchUrl.searchParams.has('returnUrl')).toBe(false)
 
-      await test.step('the search opens, and Back returns to the page', async () => {
-        await followAndComeBack(page, { searchUrl, cameFrom, searchHeading })
-        await obligationsPage.expectLoadedForYear(year)
-      })
+      await openSearch(page, { searchUrl, searchHeading })
     })
 
-    test(`'${recordLink}' opens the search from the 2025 compliance record, and Back returns`, async ({
+    test(`'${recordLink}' opens the search from the 2025 compliance record`, async ({
       page,
       landingPage,
       chooseYearPage,
@@ -217,33 +211,25 @@ for (const { account, label, authFile } of ACCOUNTS) {
         await complianceRecordPage.expectLoadedFor(2025, account)
       })
 
-      const cameFrom = page.url()
       const searchUrl = await readSearchLink(page, recordLink)
       logJourney(test.info(), `Search link: ${searchUrl.href}`)
       expect(searchUrl.pathname).toBe(PACKAGING_SEARCH_PATH)
+      expect(searchUrl.searchParams.has('returnUrl')).toBe(false)
 
-      await test.step('the search opens, and Back returns to the record', async () => {
-        await followAndComeBack(page, { searchUrl, cameFrom, searchHeading })
-        await complianceRecordPage.expectLoadedFor(2025, account)
-      })
+      await openSearch(page, { searchUrl, searchHeading })
     })
   })
 }
 
 // The CI stack has no Packaging app, so the frontend's Packaging URL points
 // elsewhere there: the link is checked, and following it is reported skipped.
-async function openOrReportSkipped(
-  page,
-  { searchUrl, cameFrom, searchHeading }
-) {
+async function openOrReportSkipped(page, { searchUrl, searchHeading }) {
   /* eslint-disable playwright/no-conditional-in-test -- entry-point routing: only a stack with the Packaging app can open its search page */
   if (searchUrl.pathname === PACKAGING_SEARCH_PATH) {
-    await test.step('the search opens in the same language, and Back returns to the page', async () => {
-      await followAndComeBack(page, { searchUrl, cameFrom, searchHeading })
-    })
+    await openSearch(page, { searchUrl, searchHeading })
   } else {
     await reportSkippedSteps(
-      'follow the link to the Packaging search and come back',
+      'follow the link to the Packaging search',
       `This stack has no Azure Packaging app: the link points at ${searchUrl.origin}${searchUrl.pathname}.`
     )
   }
