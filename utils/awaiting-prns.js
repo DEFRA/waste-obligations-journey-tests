@@ -47,6 +47,17 @@ export function removeRejectedPrns(account) {
   runSeedScript('remove', account, 'rejected')
 }
 
+// A note per account awaiting acceptance in last year, past its deadline, for the expired-note journey.
+export function seedExpiredPrns(account) {
+  if (!canSeedPrns) return
+  runSeedScript('seed', account, 'expired')
+}
+
+export function removeExpiredPrns(account) {
+  if (!canSeedPrns) return
+  runSeedScript('remove', account, 'expired')
+}
+
 // Whether this run seeds and removes its own PRN rows, so a journey may change a seeded note's status.
 export function seedsOwnPrns() {
   return canSeedPrns
