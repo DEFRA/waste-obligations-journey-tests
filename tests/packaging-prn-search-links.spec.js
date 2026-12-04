@@ -2,9 +2,11 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { test, expect } from '../fixtures/pages.fixture.js'
 import {
+  isFeatureFlagEnabled,
   skipUnlessFeatureFlagEnabled,
   skipUnlessEnabled,
   FEATURE_MANAGE_OBLIGATIONS,
+  FEATURE_SHOW_PRNS_ON_CDP,
   FEATURE_SHOW_MULTI_YEAR_OBLIGATIONS
 } from '../utils/environment-features.js'
 import {
@@ -20,8 +22,8 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const AUTH_DIR = path.join(__dirname, '..', 'playwright', '.auth')
 
 // Until the PRN and PERN search is rebuilt on CDP, these links open the Azure
-// Packaging search, with the year and Welsh when chosen. The search has no Back
-// link.
+// Packaging search, with the year and the language. The search has no Back
+// link, and a note opened from it on CDP goes Back to the search.
 const PACKAGING_SEARCH_PATH = '/report-data/view-awaiting-acceptance'
 
 const ACCOUNTS = [
@@ -60,11 +62,103 @@ async function readSearchLink(page, name) {
 
 let packagingSearchVisited = null
 
-async function openSearch(page, { searchUrl, searchHeading }) {
+// The search the note page's Back link opens: the search page for the note's
+// year, in the user's language.
+function expectBackToTheSearch(back, { searchUrl, noteUrl, lang }) {
+  expect(`${back.origin}${back.pathname}`).toBe(
+    `${searchUrl.origin}${searchUrl.pathname}`
+  )
+  const noteYear = noteUrl.searchParams.get('year')
+  expect(noteYear).toMatch(/^\d{4}$/)
+  expect(back.searchParams.get('year')).toBe(noteYear)
+  expect(back.searchParams.get('lang')).toBe(lang)
+  expect(back.searchParams.has('returnUrl')).toBe(false)
+}
+
+// Awaiting acceptance, accepted and rejected notes open on CDP when Packaging's
+// ShowPrnsOnCdp is on; cancelled notes (a yellow tag) always stay on Packaging.
+// The notes are found by status, not by the from=search marker, so a link that
+// loses the marker fails rather than being skipped.
+const CDP_NOTE_PATH = /\/(producer|cso)\/[^/]+\/prns\/[^/?#]+$/
+
+async function findANoteOpenedOnCdp(page) {
+  const rows = page.locator('tr:has(.govuk-tag):not(:has(.govuk-tag--yellow))')
+  const links = rows.locator('td:first-child a.govuk-link')
+  const hrefs = await links.evaluateAll((links) =>
+    links.map((link) => link.href)
+  )
+
+  /* eslint-disable playwright/no-conditional-in-test -- data and flag dependent: only a search listing an eligible note on CDP can open one */
+  if (hrefs.length === 0) {
+    await reportSkippedSteps(
+      'open a note from the search and go Back to the search',
+      'The search lists no awaiting, accepted or rejected note.'
+    )
+    return null
+  }
+
+  const onCdp = hrefs.filter((href) =>
+    CDP_NOTE_PATH.test(new URL(href).pathname)
+  )
+  if (onCdp.length === 0) {
+    expect(
+      isFeatureFlagEnabled(FEATURE_SHOW_PRNS_ON_CDP),
+      `FEATURE_SHOW_PRNS_ON_CDP is on, but the search's notes open on Packaging: ${hrefs[0]}`
+    ).toBe(false)
+    await reportSkippedSteps(
+      'open a note from the search and go Back to the search',
+      `The search's notes open on Packaging (ShowPrnsOnCdp off): ${hrefs[0]}`
+    )
+    return null
+  }
+  /* eslint-enable playwright/no-conditional-in-test */
+
+  for (const href of onCdp) {
+    expect(new URL(href).searchParams.get('from'), `Note link ${href}`).toBe(
+      'search'
+    )
+  }
+  return links.nth(hrefs.indexOf(onCdp[0]))
+}
+
+async function openSearchThenANote(page, { searchUrl, searchHeading, lang }) {
   packagingSearchVisited = searchUrl.href
 
   await test.step('the search opens with no Back link', async () => {
     await page.goto(searchUrl.href, { timeout: 60_000 })
+    await expect(
+      page.getByRole('heading', { name: searchHeading })
+    ).toBeVisible()
+    await expect(page.locator('a.govuk-back-link')).toHaveCount(0)
+  })
+
+  const noteLink = await findANoteOpenedOnCdp(page)
+  if (!noteLink) {
+    return
+  }
+
+  await test.step('a note opened from the search goes Back to the search', async () => {
+    const noteUrl = new URL(await noteLink.getAttribute('href'), page.url())
+    logJourney(test.info(), `Note link: ${noteUrl.href}`)
+
+    await Promise.all([
+      page.waitForURL((url) => url.pathname === noteUrl.pathname, {
+        timeout: 60_000
+      }),
+      noteLink.click()
+    ])
+
+    const back = page.locator('a.govuk-back-link')
+    const backUrl = new URL(await back.getAttribute('href'), page.url())
+    logJourney(test.info(), `Back link: ${backUrl.href}`)
+    expectBackToTheSearch(backUrl, { searchUrl, noteUrl, lang })
+
+    await Promise.all([
+      page.waitForURL((url) => url.pathname === searchUrl.pathname, {
+        timeout: 60_000
+      }),
+      back.click()
+    ])
     await expect(
       page.getByRole('heading', { name: searchHeading })
     ).toBeVisible()
@@ -116,14 +210,12 @@ for (const { account, label, authFile } of ACCOUNTS) {
             // Packaging's own path on a stack with the Packaging app
             expect(url.pathname).toMatch(/\/view-awaiting-acceptance$/)
             expect(url.searchParams.get('year')).toBe(String(year))
-            expect(url.searchParams.get('lang')).toBe(
-              lang === 'cy' ? 'cy' : null
-            )
+            expect(url.searchParams.get('lang')).toBe(lang)
             expect(url.searchParams.has('returnUrl')).toBe(false)
             return url
           })
 
-        await openOrReportSkipped(page, { searchUrl, searchHeading })
+        await openOrReportSkipped(page, { searchUrl, searchHeading, lang })
       })
 
       test(`'${recordLink}' on the 2025 compliance record opens the search (${lang})`, async ({
@@ -142,14 +234,12 @@ for (const { account, label, authFile } of ACCOUNTS) {
             expect(url.pathname).toMatch(/\/view-awaiting-acceptance$/)
             // Packaging sends ?year=2025 to its compliance certificate page
             expect(url.searchParams.has('year')).toBe(false)
-            expect(url.searchParams.get('lang')).toBe(
-              lang === 'cy' ? 'cy' : null
-            )
+            expect(url.searchParams.get('lang')).toBe(lang)
             expect(url.searchParams.has('returnUrl')).toBe(false)
             return url
           })
 
-        await openOrReportSkipped(page, { searchUrl, searchHeading })
+        await openOrReportSkipped(page, { searchUrl, searchHeading, lang })
       })
     }
   })
@@ -191,7 +281,7 @@ for (const { account, label, authFile } of ACCOUNTS) {
       expect(searchUrl.pathname).toBe(PACKAGING_SEARCH_PATH)
       expect(searchUrl.searchParams.has('returnUrl')).toBe(false)
 
-      await openSearch(page, { searchUrl, searchHeading })
+      await openSearchThenANote(page, { searchUrl, searchHeading, lang: 'en' })
     })
 
     test(`'${recordLink}' opens the search from the 2025 compliance record`, async ({
@@ -216,20 +306,20 @@ for (const { account, label, authFile } of ACCOUNTS) {
       expect(searchUrl.pathname).toBe(PACKAGING_SEARCH_PATH)
       expect(searchUrl.searchParams.has('returnUrl')).toBe(false)
 
-      await openSearch(page, { searchUrl, searchHeading })
+      await openSearchThenANote(page, { searchUrl, searchHeading, lang: 'en' })
     })
   })
 }
 
 // The CI stack has no Packaging app, so the frontend's Packaging URL points
 // elsewhere there: the link is checked, and following it is reported skipped.
-async function openOrReportSkipped(page, { searchUrl, searchHeading }) {
+async function openOrReportSkipped(page, { searchUrl, searchHeading, lang }) {
   /* eslint-disable playwright/no-conditional-in-test -- entry-point routing: only a stack with the Packaging app can open its search page */
   if (searchUrl.pathname === PACKAGING_SEARCH_PATH) {
-    await openSearch(page, { searchUrl, searchHeading })
+    await openSearchThenANote(page, { searchUrl, searchHeading, lang })
   } else {
     await reportSkippedSteps(
-      'follow the link to the Packaging search',
+      'follow the link to the Packaging search, and open a note from it',
       `This stack has no Azure Packaging app: the link points at ${searchUrl.origin}${searchUrl.pathname}.`
     )
   }
