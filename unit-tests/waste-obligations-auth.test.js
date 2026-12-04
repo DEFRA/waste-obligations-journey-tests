@@ -265,3 +265,49 @@ test('compliance declarations follow the same page walk', async () => {
     await close()
   }
 })
+
+test('declaration cancellation requires a recognised notification reason', async (t) => {
+  const settings = {
+    WASTE_OBLIGATION_SUBMITTER_ID: 'submitter',
+    WASTE_OBLIGATION_SUBMITTER_EMAIL: 'submitter@example.test',
+    WASTE_OBLIGATION_USERNAME: 'reader',
+    WASTE_OBLIGATION_PASSWORD: 'password' // gitleaks:allow -- fake test credential
+  }
+  for (const [key, value] of Object.entries(settings)) {
+    const previous = process.env[key]
+    process.env[key] = value
+    t.after(() => {
+      if (previous === undefined) delete process.env[key]
+      else process.env[key] = previous
+    })
+  }
+  const requests = []
+  const api = {
+    patch: async (url, options) => {
+      requests.push(options.data)
+      return { ok: () => true }
+    }
+  }
+  const reasons = [
+    'Not signed by correct person',
+    'Recycling obligations changed',
+    'Producer can meet recycling obligations',
+    'Compliance scheme can meet recycling obligations',
+    'Producer requested to cancel',
+    'Compliance scheme requested to cancel'
+  ]
+  for (const reason of reasons) {
+    await setDeclarationStatus(api, 'org', 'declaration', 'Cancelled', reason)
+  }
+  assert.deepEqual(
+    requests.map((data) => data.reason),
+    reasons
+  )
+  for (const reason of [undefined, 'Journey-test cancel']) {
+    await assert.rejects(
+      setDeclarationStatus(api, 'org', 'declaration', 'Cancelled', reason),
+      /recognised cancellation reason is required/
+    )
+  }
+  assert.equal(requests.length, reasons.length)
+})
