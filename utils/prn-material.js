@@ -23,23 +23,30 @@ const NOTE_MATERIAL_TEXT = Object.freeze({
   Paper: 'Paper or board'
 })
 
-// A material with no name is shown as the API names it.
+// A material with no name is shown as the API names it. A paper note's name
+// cannot be known without its issue date, so a missing one fails the journey.
 export function noteMaterialText(material, issuedAt) {
-  if (material === 'Paper' && !(Date.parse(issuedAt) >= FIBRE_LAUNCH)) {
-    return MATERIAL_FILTER_LABELS.Paper
+  if (material !== 'Paper') {
+    return NOTE_MATERIAL_TEXT[material] ?? material
   }
 
-  return NOTE_MATERIAL_TEXT[material] ?? material
+  const issued = Date.parse(issuedAt)
+  if (Number.isNaN(issued)) {
+    throw new Error(
+      `A paper note needs an issue date to be named, got "${issuedAt}"`
+    )
+  }
+
+  return issued >= FIBRE_LAUNCH
+    ? NOTE_MATERIAL_TEXT.Paper
+    : MATERIAL_FILTER_LABELS.Paper
 }
 
 // Every name a note of this material can have, whenever it was issued.
 export function noteMaterialTexts(material) {
-  return [
-    ...new Set([
-      noteMaterialText(material),
-      noteMaterialText(material, new Date(FIBRE_LAUNCH).toISOString())
-    ])
-  ]
+  return material === 'Paper'
+    ? [MATERIAL_FILTER_LABELS.Paper, NOTE_MATERIAL_TEXT.Paper]
+    : [noteMaterialText(material)]
 }
 
 // The list sorts by API material name, so the two paper names can come in

@@ -26,6 +26,15 @@ test('names paper by whether it was issued before the fibre launch', () => {
   assert.deepEqual(noteMaterialTexts('Steel'), ['Steel'])
 })
 
+test('refuses to name a paper note with no usable issue date', () => {
+  for (const issuedAt of [undefined, '', 'not a date']) {
+    assert.throws(
+      () => noteMaterialText('Paper', issuedAt),
+      /needs an issue date/
+    )
+  }
+})
+
 test('names what paper and fibre count towards alike, in lower case', () => {
   assert.equal(countsTowardsText('Paper'), LONG_PAPER.toLowerCase())
   assert.equal(countsTowardsText('Fibre'), LONG_PAPER.toLowerCase())
