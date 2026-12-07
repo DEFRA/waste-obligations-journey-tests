@@ -1,5 +1,9 @@
 import { test, expect } from '../fixtures/pages.fixture.js'
-import { DECLARATION_STATUS, TEST_USER_NAME } from '../data/csoc.data.js'
+import {
+  CANCELLATION_REASONS,
+  DECLARATION_STATUS,
+  TEST_USER_NAME
+} from '../data/csoc.data.js'
 import {
   getOrgId,
   listAwaitingPrns,
@@ -155,7 +159,9 @@ const walkCsocJourney = ({ account, prefix, page, request, pages }) => {
         orgId,
         submittedDeclaration.id,
         DECLARATION_STATUS.Cancelled,
-        'Security-test cancel',
+        account === 'cso'
+          ? CANCELLATION_REASONS.SchemeRequested
+          : CANCELLATION_REASONS.ProducerRequested,
         account
       )
       // eslint-disable-next-line playwright/no-conditional-in-test -- entry point: Packaging sign-in or direct CDP route differently

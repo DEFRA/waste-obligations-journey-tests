@@ -1,4 +1,4 @@
-import { DECLARATION_STATUS } from '../data/csoc.data.js'
+import { CANCELLATION_REASONS, DECLARATION_STATUS } from '../data/csoc.data.js'
 import { requireEnv } from './env.js'
 
 export function getBackendBaseUrl() {
@@ -273,7 +273,10 @@ export async function setDeclarationStatus(
   }
   const data = { status, user: getSubmitterUser() }
   if (status === DECLARATION_STATUS.Cancelled) {
-    data.reason = reason ?? 'Journey-test status change'
+    if (!Object.values(CANCELLATION_REASONS).includes(reason)) {
+      throw new Error('A recognised cancellation reason is required')
+    }
+    data.reason = reason
   }
   const response = await request.patch(
     `${getBackendBaseUrl()}/organisations/${orgId}/compliance-declarations/${declarationId}`,

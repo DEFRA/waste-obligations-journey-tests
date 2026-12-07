@@ -27,3 +27,13 @@ export const DECLARATION_STATUS = Object.freeze({
   Accepted: 'Accepted',
   Cancelled: 'Cancelled'
 })
+
+// Keep aligned with waste-obligations-notifications cancellation templates.
+export const CANCELLATION_REASONS = Object.freeze({
+  NotSignedByCorrectPerson: 'Not signed by correct person',
+  RecyclingObligationsChanged: 'Recycling obligations changed',
+  ProducerCanMeetObligations: 'Producer can meet recycling obligations',
+  SchemeCanMeetObligations: 'Compliance scheme can meet recycling obligations',
+  ProducerRequested: 'Producer requested to cancel',
+  SchemeRequested: 'Compliance scheme requested to cancel'
+})
