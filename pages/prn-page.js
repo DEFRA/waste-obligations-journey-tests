@@ -117,18 +117,6 @@ export class PrnPage extends BasePage {
     await expect(rejectButton).toBeEnabled()
   }
 
-  // What a basic user sees on a note awaiting acceptance: its details and the
-  // PDF download, but no Accept or Reject.
-  async expectReadOnlyAwaitingPrn(prn) {
-    await expect(this.heading).toBeVisible()
-    await expect(this.page.locator('.app-inset-text')).toContainText(
-      `${noteType(prn)} number: ${prn.number}`
-    )
-    await expect(this.pdfButton()).toBeVisible()
-    await expect(this.acceptButton(prn)).toHaveCount(0)
-    await expect(this.rejectButton(prn)).toHaveCount(0)
-  }
-
   // A later visit to an accepted note: no confirmation banner (it is only shown
   // immediately after accepting), the Accepted status and the year the note
   // counts towards, from real data. The rest of the view is covered by
