@@ -30,10 +30,6 @@ export function noteHeading(prn) {
     : 'Packaging recycling note'
 }
 
-export function noteIssuer(prn) {
-  return noteType(prn) === 'PERN' ? 'exporter' : 'reprocessor'
-}
-
 export const REPROCESSING_SITE_LABEL = 'Reprocessing site'
 
 // The action buttons, the reject question's yes option and the download
@@ -82,13 +78,14 @@ export class PrnPage extends BasePage {
     )
   }
 
-  // The heading, who issued the note and the reprocessing site, by note type.
+  // The heading, status meaning and reprocessing site, by note type. Only for a
+  // note awaiting acceptance.
   async expectNoteWording(prn) {
     await expect(this.page.getByRole('heading', { level: 1 })).toHaveText(
       noteHeading(prn)
     )
     await expect(this.row('Status meaning')).toContainText(
-      `The ${noteIssuer(prn)} issued the ${noteType(prn)}`
+      `The producer or compliance scheme has not yet accepted the ${noteType(prn)}.`
     )
     await expect(this.row(REPROCESSING_SITE_LABEL)).toHaveCount(
       noteType(prn) === 'PERN' ? 0 : 1
