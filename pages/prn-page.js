@@ -205,11 +205,14 @@ export class PrnPage extends BasePage {
   // confirm-accept page.
   async accept(prn) {
     await this.acceptButton(prn).click()
+    // toContainText matches case, which getByText with a string does not.
     await expect(
-      this.page.getByText(
-        `recycling obligation for ${countsTowardsText(prn.material)}.`
-      )
-    ).toBeVisible()
+      this.page.getByRole('paragraph').filter({
+        hasText: 'recycling obligation for'
+      })
+    ).toContainText(
+      `recycling obligation for ${countsTowardsText(prn.material)}.`
+    )
     await this.page
       .getByRole('button', { name: CONFIRM_ACCEPT_BUTTON_NAME, exact: true })
       .click()
