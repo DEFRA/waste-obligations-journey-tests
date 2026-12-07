@@ -25,6 +25,7 @@ import {
   seedsOwnPrns
 } from '../utils/awaiting-prns.js'
 import { expectPdf } from '../utils/pdf-download.js'
+import { findStandardSelectablePrn } from '../utils/prn-selection.js'
 import { labelsExcludedFromPdf } from '../pages/prn-page.js'
 import {
   ACCEPT_JOURNEY_PRN_NUMBERS,
@@ -117,13 +118,17 @@ for (const { account, label, emailVar, passwordVar } of BASIC_ACCOUNTS) {
           await prnsListPage.dismissCookieBannerIfShown()
           await prnsListPage.expectNotesToSelect()
 
-          const [first] = await prnsListPage.readPrnRows()
-          const note = awaiting.find(
-            (candidate) => candidate.number === first.number
+          // A standard current-year note: Accept goes straight to the
+          // confirmation question. December waste asks for a year first.
+          const listed = new Set(
+            (await prnsListPage.readPrnRows()).map((row) => row.number)
+          )
+          const note = findStandardSelectablePrn(
+            awaiting.filter((candidate) => listed.has(candidate.number))
           )
           expect(
             note,
-            `${first.number} is awaiting acceptance in the API`
+            'the list shows a standard note awaiting acceptance'
           ).toBeDefined()
           return note
         })
