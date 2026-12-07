@@ -3,6 +3,7 @@ import { BasePage } from './base-page.js'
 import { getPrnUrl } from '../utils/journey-entry-point.js'
 import { ensureProxySessionForWebKit } from '../utils/proxy-session.js'
 import { noteType } from '../utils/prn-selection.js'
+import { countsTowardsText, noteMaterialText } from '../utils/prn-material.js'
 import { confirmRejectOptionName } from './prn-confirm-reject-page.js'
 import {
   DOWNLOAD_PDF_BUTTON_NAME,
@@ -78,9 +79,12 @@ export class PrnPage extends BasePage {
     )
   }
 
-  // The heading, status meaning and reprocessing site, by note type. Only for a
-  // note awaiting acceptance.
+  // The heading, status meaning, material and reprocessing site, by note type.
+  // Only for a note awaiting acceptance.
   async expectNoteWording(prn) {
+    await expect(this.page.locator('#material')).toHaveText(
+      noteMaterialText(prn.material, prn.issuedAt)
+    )
     await expect(this.page.getByRole('heading', { level: 1 })).toHaveText(
       noteHeading(prn)
     )
@@ -201,6 +205,11 @@ export class PrnPage extends BasePage {
   // confirm-accept page.
   async accept(prn) {
     await this.acceptButton(prn).click()
+    await expect(
+      this.page.getByText(
+        `recycling obligation for ${countsTowardsText(prn.material)}.`
+      )
+    ).toBeVisible()
     await this.page
       .getByRole('button', { name: CONFIRM_ACCEPT_BUTTON_NAME, exact: true })
       .click()
@@ -218,6 +227,11 @@ export class PrnPage extends BasePage {
       )
     ).toHaveText(
       `You accepted this ${noteType(prn)} towards your ${year} recycling obligations`
+    )
+    await expect(
+      this.page.locator('.govuk-notification-banner--success')
+    ).toContainText(
+      `recycling obligation for ${countsTowardsText(prn.material)}.`
     )
   }
 

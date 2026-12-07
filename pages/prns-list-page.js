@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test'
 import { BasePage } from './base-page.js'
-import { listMaterialText } from '../utils/prn-material.js'
+import { noteMaterialText } from '../utils/prn-material.js'
 import { ensureProxySessionForWebKit } from '../utils/proxy-session.js'
 
 export async function selectAndWaitForNavigation(
@@ -174,7 +174,7 @@ export class PrnsListPage extends BasePage {
     await expect(numberLink).toBeVisible()
     await expect(row).toHaveCount(1)
     for (const value of [
-      listMaterialText(prn.material),
+      noteMaterialText(prn.material, prn.issuedAt),
       prn.issuer.organisationName,
       String(prn.tonnage)
     ]) {
