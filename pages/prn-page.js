@@ -26,8 +26,8 @@ export function rejectThisNoteName(prn) {
 // recycling note, and it has no reprocessing site.
 export function noteHeading(prn) {
   return noteType(prn) === 'PERN'
-    ? 'Packaging Waste Export Recycling Note'
-    : 'Packaging recycling note'
+    ? 'Packaging waste export recycling note'
+    : 'Packaging waste recycling note'
 }
 
 export const REPROCESSING_SITE_LABEL = 'Reprocessing site'
