@@ -50,7 +50,7 @@ export class PrnPage extends BasePage {
     super(page)
     // A PRN or a PERN; expectNoteWording checks which.
     this.heading = page.getByRole('heading', {
-      name: /^packaging (waste export )?recycling note$/i
+      name: /^packaging waste (export )?recycling note$/i
     })
   }
 
