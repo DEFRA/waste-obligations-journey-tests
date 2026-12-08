@@ -83,7 +83,7 @@ export class PrnPage extends BasePage {
   // Only for a note awaiting acceptance.
   async expectNoteWording(prn) {
     await expect(this.page.locator('#material')).toHaveText(
-      noteMaterialText(prn.material)
+      noteMaterialText(prn.material, prn.issuedAt)
     )
     await expect(this.page.getByRole('heading', { level: 1 })).toHaveText(
       noteHeading(prn)
