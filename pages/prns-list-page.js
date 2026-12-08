@@ -174,7 +174,7 @@ export class PrnsListPage extends BasePage {
     await expect(numberLink).toBeVisible()
     await expect(row).toHaveCount(1)
     for (const value of [
-      noteMaterialText(prn.material, prn.issuedAt),
+      noteMaterialText(prn.material),
       prn.issuer.organisationName,
       String(prn.tonnage)
     ]) {

@@ -5,8 +5,7 @@ import { logJourney } from '../utils/journey-log.js'
 import { getJourneyYear } from '../utils/journey-year.js'
 import {
   MATERIAL_FILTER_LABELS,
-  materialSortText,
-  noteMaterialTexts
+  noteMaterialText
 } from '../utils/prn-material.js'
 
 const YEAR = getJourneyYear()
@@ -18,7 +17,7 @@ const FILTER_MAP = MATERIAL_FILTER_LABELS
 
 // API materials each filter matches, where that's more than the filter value
 // itself: the Paper filter covers fibre-based composite PRNs too. Rows show
-// them as noteMaterialTexts names them.
+// them as noteMaterialText names them.
 const FILTER_ROW_MATERIALS = {
   Paper: ['Paper', 'Fibre']
 }
@@ -115,9 +114,7 @@ test.describe('Producer PRNs list sort and filter controls (DP)', () => {
         expect(urlSort).toBe(sortValue)
 
         const { key, direction } = SORT_FIELD[sortValue]
-        const values = (await prnsListPage.readPrnRows()).map((row) =>
-          key === 'material' ? materialSortText(row[key]) : row[key]
-        )
+        const values = (await prnsListPage.readPrnRows()).map((row) => row[key])
 
         verifyOrWarn(`the ${sortValue} row order`, {
           sufficient: hasDistinctValues(values),
@@ -145,8 +142,8 @@ test.describe('Producer PRNs list sort and filter controls (DP)', () => {
         expect(new URL(page.url()).searchParams.get('material')).toBe(material)
 
         const rows = await prnsListPage.readPrnRows()
-        const allowed = (FILTER_ROW_MATERIALS[material] ?? [material]).flatMap(
-          noteMaterialTexts
+        const allowed = (FILTER_ROW_MATERIALS[material] ?? [material]).map(
+          noteMaterialText
         )
 
         expect(
