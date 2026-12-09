@@ -29,10 +29,11 @@ test('groups paper and fibre into one paper tile with their total tonnage', () =
   assert.deepEqual(tiles, [
     {
       material: 'GlassRemelt',
-      label: 'Glass remelt',
+      label: 'Glass re-melt',
       tonnage: 220,
       tonnageText: '220 tonnes',
-      description: 'accepted towards your recycling obligation for glass remelt'
+      description:
+        'accepted towards your recycling obligation for glass re-melt'
     },
     {
       material: 'Paper',
