@@ -311,7 +311,7 @@ test.describe('Security scan — Manage obligations and PRNs', () => {
           await test.step(`${label} > Choose a year and its error`, async () => {
             await openCdpPage(page, getObligationsChooseYearUrl(account))
             await chooseYearPage.expectLoaded()
-            await chooseYearPage.clickContinue()
+            await chooseYearPage.continueWithoutChoosing()
             await chooseYearPage.expectSelectYearError()
           })
 

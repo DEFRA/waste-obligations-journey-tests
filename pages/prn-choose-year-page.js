@@ -33,7 +33,14 @@ export class PrnChooseYearPage extends BasePage {
     await expect(this.heading(prn)).toBeVisible()
   }
 
+  // The page shows the year last chosen for this note in the session already
+  // selected; clearing the radios sends the form with no year, as a first visit does.
   async continueWithoutChoosing() {
+    await this.page
+      .getByRole('radio')
+      .evaluateAll((radios) =>
+        radios.forEach((radio) => (radio.checked = false))
+      )
     await this.continueButton.click()
   }
 
