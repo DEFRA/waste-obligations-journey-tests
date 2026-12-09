@@ -41,6 +41,18 @@ export class ChooseYearPage extends BasePage {
     await this.continueButton.click()
   }
 
+  // The page shows the year last chosen in this session already selected, so a
+  // walk that has chosen a year before would move on instead of showing the
+  // error. Clearing the radios sends the form with no year, as a first visit does.
+  async continueWithoutChoosing() {
+    await this.page
+      .getByRole('radio')
+      .evaluateAll((radios) =>
+        radios.forEach((radio) => (radio.checked = false))
+      )
+    await this.continueButton.click()
+  }
+
   async expectSelectYearError() {
     await expect(this.errorSummary).toBeVisible()
     await expect(
