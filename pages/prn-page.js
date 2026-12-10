@@ -33,6 +33,16 @@ export function noteHeading(prn) {
 
 export const REPROCESSING_SITE_LABEL = 'Reprocessing site'
 
+// What a note awaiting acceptance says once the deadline of every year it
+// could go into has passed.
+export function expiredNoteText(prn) {
+  const type = noteType(prn)
+  return {
+    heading: `This ${type} has expired`,
+    text: `You cannot accept or reject this ${type} as the deadline to use it has passed.`
+  }
+}
+
 // The action buttons, the reject question's yes option and the download
 // control. The download prefix covers the awaiting and accepted wordings,
 // which share one locator.
@@ -94,6 +104,27 @@ export class PrnPage extends BasePage {
     await expect(this.row(REPROCESSING_SITE_LABEL)).toHaveCount(
       noteType(prn) === 'PERN' ? 0 : 1
     )
+  }
+
+  expiredInset() {
+    return this.page.locator('[data-testid="expired-note-inset"]')
+  }
+
+  // An expired note keeps its awaiting status and its download, says it has
+  // expired above the note, and offers no Accept or Reject.
+  async expectExpiredPrn(prn) {
+    const { heading, text } = expiredNoteText(prn)
+    await expect(this.heading).toBeVisible()
+    await this.expectNoteWording(prn)
+    await expect(this.expiredInset()).toContainText(heading)
+    await expect(this.expiredInset()).toContainText(text)
+    // 'Status' also matches the 'Status meaning' row, which comes after it.
+    await expect(this.row('Status').first()).toContainText(
+      'Awaiting acceptance'
+    )
+    await expect(this.acceptButton(prn)).toHaveCount(0)
+    await expect(this.rejectButton(prn)).toHaveCount(0)
+    await expect(this.pdfButton()).toBeVisible()
   }
 
   row(label) {

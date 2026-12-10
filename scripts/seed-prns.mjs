@@ -1,10 +1,15 @@
 // Seeds or removes the PRNs listed in data/prns.data.js (awaiting acceptance unless a fixture says rejected) in the local
 // EprPrnBackend database, through the sqledge container. Local stack only: CI reads PRNs from WireMock.
 //
-// Usage: node scripts/seed-prns.mjs <seed|remove> <dp|cso> <organisationId> [awaiting|year-filter|rejected]
+// Usage: node scripts/seed-prns.mjs <seed|remove> <dp|cso> <organisationId> [awaiting|year-filter|rejected|expired]
 
 import { execFileSync } from 'node:child_process'
-import { PRNS, REJECTED_PRNS, YEAR_FILTER_PRNS } from '../data/prns.data.js'
+import {
+  EXPIRED_PRNS,
+  PRNS,
+  REJECTED_PRNS,
+  YEAR_FILTER_PRNS
+} from '../data/prns.data.js'
 
 const CONTAINER = 'epr-local-environment-sqledge-1'
 const SQLCMD =
@@ -16,7 +21,8 @@ const SYSTEM_USER_ID = '00000000-0000-0000-0000-000000000000'
 const FIXTURE_SETS = {
   awaiting: PRNS,
   'year-filter': YEAR_FILTER_PRNS,
-  rejected: REJECTED_PRNS
+  rejected: REJECTED_PRNS,
+  expired: EXPIRED_PRNS
 }
 
 // PrnStatus ids in EprPrnBackend.
@@ -30,7 +36,7 @@ if (
   !/^[0-9a-f-]{36}$/i.test(orgId ?? '')
 ) {
   process.stderr.write(
-    'Usage: node scripts/seed-prns.mjs <seed|remove> <dp|cso> <organisationId> [awaiting|year-filter|rejected]\n'
+    'Usage: node scripts/seed-prns.mjs <seed|remove> <dp|cso> <organisationId> [awaiting|year-filter|rejected|expired]\n'
   )
   process.exit(1)
 }
