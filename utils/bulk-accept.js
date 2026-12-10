@@ -1,3 +1,5 @@
+import { MATERIAL_FILTER_LABELS } from './prn-material.js'
+
 // The obligation a PRN counts towards: fibre-based composite counts towards
 // paper, so the confirmation shows them in one tile.
 export function obligationMaterial(material) {
@@ -6,21 +8,13 @@ export function obligationMaterial(material) {
 
 // How the confirmation's tiles name each obligation material (in lower case in
 // their description).
-export const OBLIGATION_MATERIAL_LABELS = Object.freeze({
-  Aluminium: 'Aluminium',
-  Glass: 'Remaining glass',
-  GlassRemelt: 'Glass remelt',
-  Paper: 'Paper, board or fibre-based composite material',
-  Plastic: 'Plastic',
-  Steel: 'Steel',
-  Wood: 'Wood'
-})
+export const OBLIGATION_MATERIAL_LABELS = MATERIAL_FILTER_LABELS
 
-// How the Manage obligations table names each material's row. It spells glass
-// re-melt with a hyphen, which the confirmation's tiles do not.
+// How the Manage obligations table names each material's row. It calls the
+// non-remelt glass "Remaining glass".
 export const OBLIGATION_TABLE_ROW_LABELS = Object.freeze({
   ...OBLIGATION_MATERIAL_LABELS,
-  GlassRemelt: 'Glass re-melt'
+  Glass: 'Remaining glass'
 })
 
 // The rows of the obligations table that add up both glass materials, and

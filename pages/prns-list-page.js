@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test'
 import { BasePage } from './base-page.js'
-import { listMaterialText } from '../utils/prn-material.js'
+import { noteMaterialText } from '../utils/prn-material.js'
 import { ensureProxySessionForWebKit } from '../utils/proxy-session.js'
 
 export async function selectAndWaitForNavigation(
@@ -174,7 +174,7 @@ export class PrnsListPage extends BasePage {
     await expect(numberLink).toBeVisible()
     await expect(row).toHaveCount(1)
     for (const value of [
-      listMaterialText(prn.material),
+      noteMaterialText(prn.material, prn.issuedAt),
       prn.issuer.organisationName,
       String(prn.tonnage)
     ]) {
@@ -309,15 +309,12 @@ export class PrnsListPage extends BasePage {
     ).toBeVisible()
   }
 
-  // What a basic user sees: the notes, with nothing to tick and no button to accept them.
-  async expectNothingToSelect() {
+  // Notes that can be ticked, and the button to accept the ticked ones.
+  async expectNotesToSelect() {
     await expect(
-      this.page.locator('table.app-prns-table tbody tr').first()
+      this.page.locator('table.app-prns-table input[type="checkbox"]').first()
     ).toBeVisible()
-    await expect(
-      this.page.locator('table.app-prns-table input[type="checkbox"]')
-    ).toHaveCount(0)
-    await expect(this.acceptSelectedButton).toHaveCount(0)
+    await expect(this.acceptSelectedButton).toBeVisible()
   }
 
   async expectAcceptSelectedButtonVisible() {

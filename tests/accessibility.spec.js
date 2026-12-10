@@ -607,7 +607,7 @@ test.describe('Accessibility testing — Choose a year and Manage obligations', 
         })
 
         await test.step(`${label} > Choose a year with no year chosen`, async () => {
-          await chooseYearPage.clickContinue()
+          await chooseYearPage.continueWithoutChoosing()
           await chooseYearPage.expectSelectYearError()
           await analyseAccessibility(page, `${account}-choose-year-error`)
         })

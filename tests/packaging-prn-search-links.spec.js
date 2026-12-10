@@ -75,14 +75,14 @@ function expectBackToTheSearch(back, { searchUrl, noteUrl, lang }) {
   expect(back.searchParams.has('returnUrl')).toBe(false)
 }
 
-// Awaiting acceptance, accepted and rejected notes open on CDP when Packaging's
-// ShowPrnsOnCdp is on; cancelled notes (a yellow tag) always stay on Packaging.
-// The notes are found by status, not by the from=search marker, so a link that
-// loses the marker fails rather than being skipped.
+// With Packaging's ShowPrnsOnCdp on, every note on the search opens on CDP,
+// whatever its status, cancelled included. The notes are found by their status
+// tag, not by the from=search marker, so a link that loses the marker, or a note
+// left on Packaging, fails rather than being skipped.
 const CDP_NOTE_PATH = /\/(producer|cso)\/[^/]+\/prns\/[^/?#]+$/
 
 async function findANoteOpenedOnCdp(page) {
-  const rows = page.locator('tr:has(.govuk-tag):not(:has(.govuk-tag--yellow))')
+  const rows = page.locator('tr:has(.govuk-tag)')
   const links = rows.locator('td:first-child a.govuk-link')
   const hrefs = await links.evaluateAll((links) =>
     links.map((link) => link.href)
@@ -92,7 +92,7 @@ async function findANoteOpenedOnCdp(page) {
   if (hrefs.length === 0) {
     await reportSkippedSteps(
       'open a note from the search and go Back to the search',
-      'The search lists no awaiting, accepted or rejected note.'
+      'The search lists no note.'
     )
     return null
   }
@@ -113,7 +113,11 @@ async function findANoteOpenedOnCdp(page) {
   }
   /* eslint-enable playwright/no-conditional-in-test */
 
-  for (const href of onCdp) {
+  for (const href of hrefs) {
+    expect(
+      CDP_NOTE_PATH.test(new URL(href).pathname),
+      `Note link ${href} opens on CDP`
+    ).toBe(true)
     expect(new URL(href).searchParams.get('from'), `Note link ${href}`).toBe(
       'search'
     )

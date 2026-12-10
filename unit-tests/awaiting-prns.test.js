@@ -36,3 +36,21 @@ test('removing does nothing outside the local stack', () => {
 
   assert.equal(result.status, 0, result.stderr)
 })
+
+test('removing the awaiting notes does nothing outside the local stack', () => {
+  const result = runHelper(
+    { ENVIRONMENT: 'dev' },
+    "m.removeAwaitingPrns('cso')"
+  )
+
+  assert.equal(result.status, 0, result.stderr)
+})
+
+test('removing the awaiting notes does nothing on CI', () => {
+  const result = runHelper(
+    { ENVIRONMENT: 'local', IS_CI: 'true' },
+    "m.removeAwaitingPrns('cso')"
+  )
+
+  assert.equal(result.status, 0, result.stderr)
+})

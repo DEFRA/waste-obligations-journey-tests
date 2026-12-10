@@ -57,6 +57,13 @@ export function seedAwaitingPrns(account) {
   runSeedScript('seed', account)
 }
 
+// Removes the seeded awaiting notes on the local stack, for journeys that only read them.
+// Journeys that change a note's status use resetAwaitingPrns, which also resets CI's WireMock.
+export function removeAwaitingPrns(account) {
+  if (!canSeedPrns) return
+  runSeedScript('remove', account)
+}
+
 // The CI WireMock scenario each account's accept journey moves. The producer's is the one the user asked for;
 // the compliance scheme's accept journey runs on its own scenario.
 const WIREMOCK_SCENARIO = {

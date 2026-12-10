@@ -3,6 +3,7 @@ import { BasePage } from './base-page.js'
 import { getPrnUrl } from '../utils/journey-entry-point.js'
 import { ensureProxySessionForWebKit } from '../utils/proxy-session.js'
 import { noteType } from '../utils/prn-selection.js'
+import { countsTowardsText, noteMaterialText } from '../utils/prn-material.js'
 import { confirmRejectOptionName } from './prn-confirm-reject-page.js'
 import {
   DOWNLOAD_PDF_BUTTON_NAME,
@@ -26,12 +27,8 @@ export function rejectThisNoteName(prn) {
 // recycling note, and it has no reprocessing site.
 export function noteHeading(prn) {
   return noteType(prn) === 'PERN'
-    ? 'Packaging Waste Export Recycling Note'
-    : 'Packaging recycling note'
-}
-
-export function noteIssuer(prn) {
-  return noteType(prn) === 'PERN' ? 'exporter' : 'reprocessor'
+    ? 'Packaging waste export recycling note'
+    : 'Packaging waste recycling note'
 }
 
 export const REPROCESSING_SITE_LABEL = 'Reprocessing site'
@@ -54,7 +51,7 @@ export class PrnPage extends BasePage {
     super(page)
     // A PRN or a PERN; expectNoteWording checks which.
     this.heading = page.getByRole('heading', {
-      name: /^packaging (waste export )?recycling note$/i
+      name: /^packaging waste (export )?recycling note$/i
     })
   }
 
@@ -82,13 +79,17 @@ export class PrnPage extends BasePage {
     )
   }
 
-  // The heading, who issued the note and the reprocessing site, by note type.
+  // The heading, status meaning, material and reprocessing site, by note type.
+  // Only for a note awaiting acceptance.
   async expectNoteWording(prn) {
+    await expect(this.page.locator('#material')).toHaveText(
+      noteMaterialText(prn.material, prn.issuedAt)
+    )
     await expect(this.page.getByRole('heading', { level: 1 })).toHaveText(
       noteHeading(prn)
     )
     await expect(this.row('Status meaning')).toContainText(
-      `The ${noteIssuer(prn)} issued the ${noteType(prn)}`
+      `The producer or compliance scheme has not yet accepted the ${noteType(prn)}.`
     )
     await expect(this.row(REPROCESSING_SITE_LABEL)).toHaveCount(
       noteType(prn) === 'PERN' ? 0 : 1
@@ -115,18 +116,6 @@ export class PrnPage extends BasePage {
     const rejectButton = this.rejectButton(prn)
     await expect(rejectButton).toBeVisible()
     await expect(rejectButton).toBeEnabled()
-  }
-
-  // What a basic user sees on a note awaiting acceptance: its details and the
-  // PDF download, but no Accept or Reject.
-  async expectReadOnlyAwaitingPrn(prn) {
-    await expect(this.heading).toBeVisible()
-    await expect(this.page.locator('.app-inset-text')).toContainText(
-      `${noteType(prn)} number: ${prn.number}`
-    )
-    await expect(this.pdfButton()).toBeVisible()
-    await expect(this.acceptButton(prn)).toHaveCount(0)
-    await expect(this.rejectButton(prn)).toHaveCount(0)
   }
 
   // A later visit to an accepted note: no confirmation banner (it is only shown
@@ -216,6 +205,14 @@ export class PrnPage extends BasePage {
   // confirm-accept page.
   async accept(prn) {
     await this.acceptButton(prn).click()
+    // toContainText matches case, which getByText with a string does not.
+    await expect(
+      this.page.getByRole('paragraph').filter({
+        hasText: 'recycling obligation for'
+      })
+    ).toContainText(
+      `recycling obligation for ${countsTowardsText(prn.material)}.`
+    )
     await this.page
       .getByRole('button', { name: CONFIRM_ACCEPT_BUTTON_NAME, exact: true })
       .click()
@@ -233,6 +230,11 @@ export class PrnPage extends BasePage {
       )
     ).toHaveText(
       `You accepted this ${noteType(prn)} towards your ${year} recycling obligations`
+    )
+    await expect(
+      this.page.locator('.govuk-notification-banner--success')
+    ).toContainText(
+      `recycling obligation for ${countsTowardsText(prn.material)}.`
     )
   }
 

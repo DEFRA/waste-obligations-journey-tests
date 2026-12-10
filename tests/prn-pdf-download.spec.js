@@ -1,5 +1,10 @@
 import { test, expect } from '../fixtures/pages.fixture.js'
-import { removeRejectedPrns, seedRejectedPrns } from '../utils/awaiting-prns.js'
+import {
+  removeAwaitingPrns,
+  removeRejectedPrns,
+  seedAwaitingPrns,
+  seedRejectedPrns
+} from '../utils/awaiting-prns.js'
 import {
   expectSeededOnLocal,
   skipUnlessPrnsConfigured
@@ -52,10 +57,18 @@ for (const { account, label, storageState, prnType } of PRN_ACCOUNTS) {
   test.describe(`PRN PDF download: ${prnType} (${label})`, () => {
     test.use({ storageState })
 
-    // The rejected note is seeded on LOCAL and removed after; elsewhere one is read from the environment.
-    test.beforeAll(() => seedRejectedPrns(account))
+    // The awaiting and rejected notes are seeded on LOCAL and removed after, as
+    // the base data has no awaiting PERN for the compliance scheme; elsewhere
+    // they are read from the environment.
+    test.beforeAll(() => {
+      seedAwaitingPrns(account)
+      seedRejectedPrns(account)
+    })
 
-    test.afterAll(() => removeRejectedPrns(account))
+    test.afterAll(() => {
+      removeAwaitingPrns(account)
+      removeRejectedPrns(account)
+    })
 
     test('awaiting acceptance: the link is at the base of the page and downloads <number>.pdf', async ({
       request,
