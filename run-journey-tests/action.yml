@@ -186,6 +186,13 @@ runs:
         cache: npm
         cache-dependency-path: ${{ env.JOURNEY_TESTS_PACKAGE_LOCK }}
 
+    - name: Set journey obligation year
+      working-directory: ${{ env.JOURNEY_TESTS_PATH }}
+      shell: bash
+      run: |
+        year=$(node --input-type=module -e "import { resolveCiJourneyYear } from './utils/ci-journey-year.js'; process.stdout.write(resolveCiJourneyYear())")
+        printf 'JOURNEY_YEAR=%s\nJOURNEY_TEST_OBLIGATION_YEAR=%s\n' "$year" "$year" >> "$GITHUB_ENV"
+
     - name: Install journey-test dependencies
       working-directory: ${{ env.JOURNEY_TESTS_PATH }}
       shell: bash
