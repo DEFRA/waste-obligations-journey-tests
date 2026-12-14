@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { getComplianceYear, getJourneyNow } from '../utils/journey-clock.js'
 import {
   findStandardSelectablePrn,
+  isExpiredNote,
   noteType,
   PRN_ACCOUNTS,
   resolveAcceptanceYears
@@ -69,5 +70,65 @@ test('a 2026 standard PRN is no longer selectable once 2027 begins', () => {
   assert.equal(
     findStandardSelectablePrn([standard2026], new Date('2027-02-01T12:00:00Z')),
     undefined
+  )
+})
+
+test('isExpiredNote is true only for a note awaiting acceptance with no year left', () => {
+  const awaiting = (prn) => ({ status: 'AwaitingAcceptance', ...prn })
+  const at = (iso) => new Date(iso)
+
+  // Last year's standard note, from 1 February and still in the next January.
+  assert.equal(
+    isExpiredNote(
+      awaiting({ obligationYear: 2025, decemberWaste: false }),
+      at('2026-02-01T00:00:00Z')
+    ),
+    true
+  )
+  assert.equal(
+    isExpiredNote(
+      awaiting({ obligationYear: 2025, decemberWaste: false }),
+      at('2027-01-15T12:00:00Z')
+    ),
+    true
+  )
+  // On its deadline day it can still be accepted.
+  assert.equal(
+    isExpiredNote(
+      awaiting({ obligationYear: 2025, decemberWaste: false }),
+      at('2026-01-31T23:59:59Z')
+    ),
+    false
+  )
+  // December waste can still go into the next year once its own year locks.
+  assert.equal(
+    isExpiredNote(
+      awaiting({ obligationYear: 2026, decemberWaste: true }),
+      at('2027-02-15T12:00:00Z')
+    ),
+    false
+  )
+  assert.equal(
+    isExpiredNote(
+      awaiting({ obligationYear: 2026, decemberWaste: true }),
+      at('2028-02-01T00:00:00Z')
+    ),
+    true
+  )
+  // No year, a future year, or a status other than awaiting: not expired.
+  assert.equal(isExpiredNote(awaiting({}), at('2027-06-01T12:00:00Z')), false)
+  assert.equal(
+    isExpiredNote(
+      awaiting({ obligationYear: 2028, decemberWaste: false }),
+      at('2027-06-01T12:00:00Z')
+    ),
+    false
+  )
+  assert.equal(
+    isExpiredNote(
+      { status: 'Accepted', obligationYear: 2025, decemberWaste: false },
+      at('2027-06-01T12:00:00Z')
+    ),
+    false
   )
 })

@@ -119,3 +119,15 @@ export function resolveAcceptanceYears(prn, now = new Date()) {
 export function findPrnAcceptableInto(prns, year, now = new Date()) {
   return prns.find((prn) => resolveAcceptanceYears(prn, now).includes(year))
 }
+
+// A note awaiting acceptance that can go into no year any more: the deadline of
+// every year it could go into has passed. A note with no year, or one for a
+// year still to come, is not expired.
+export function isExpiredNote(prn, now = getJourneyNow()) {
+  return (
+    prn?.status === 'AwaitingAcceptance' &&
+    Number.isInteger(prn.obligationYear) &&
+    prn.obligationYear <= getComplianceYear(now) &&
+    resolveAcceptanceYears(prn, now).length === 0
+  )
+}

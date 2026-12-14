@@ -341,3 +341,27 @@ export const REJECTED_PRNS = {
   dp: [rejectedNote('PRN880', false, 'Plastic')],
   cso: [rejectedNote('PERN881', true, 'Aluminium')]
 }
+
+// One note per account awaiting acceptance in last year, whose 31 January deadline has passed: it can go into no
+// year, so its page says it has expired. Seeded and removed by the expired-note journey only. The compliance scheme's
+// is a PERN, so both note types are covered.
+const expiredNote = (prnNumber, isExport, materialName) => ({
+  reprocessorExporterAgency: 'Environment Agency',
+  issuerNotes: 'Journey expired note fixture',
+  processToBeUsed: 'R3',
+  decemberWaste: false,
+  issuedByOrg: 'Journey Reprocessors Ltd',
+  accreditationNumber: 'ACC123',
+  isExport,
+  prnNumber,
+  accreditationYear: PREVIOUS_COMPLIANCE_YEAR,
+  obligationYear: PREVIOUS_COMPLIANCE_YEAR,
+  issueDate: `${PREVIOUS_COMPLIANCE_YEAR}-06-10T10:00:00Z`,
+  materialName,
+  tonnage: 60
+})
+
+export const EXPIRED_PRNS = {
+  dp: [expiredNote('PRN882', false, 'Plastic')],
+  cso: [expiredNote('PERN883', true, 'Aluminium')]
+}
