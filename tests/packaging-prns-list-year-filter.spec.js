@@ -2,7 +2,11 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { test, expect } from '@playwright/test'
 import { usesPackagingEntryPoint } from '../utils/journey-entry-point.js'
-import { skipUnlessPrnsConfigured } from '../utils/environment-features.js'
+import {
+  skipUnlessEnabled,
+  skipUnlessPrnsConfigured,
+  usesShowPrnsOnCdp
+} from '../utils/environment-features.js'
 import { getJourneyYear } from '../utils/journey-year.js'
 import { getOrgId, listAwaitingPrns } from '../utils/waste-obligations-api.js'
 
@@ -44,6 +48,15 @@ async function chooseOtherYear(page) {
   }
 
   throw new Error(`Neither ${NEXT_YEAR} nor ${PREVIOUS_YEAR} can be selected.`)
+}
+
+// With ShowPrnsOnCdp on, opening the list redirects to CDP, which does not read
+// the year saved on Packaging, its paging parameters or its saved ticks.
+function skipWhenTheListRedirectsToCdp() {
+  skipUnlessEnabled(
+    !usesShowPrnsOnCdp(),
+    'FEATURE_SHOW_PRNS_ON_CDP is on, so the Packaging list redirects to CDP'
+  )
 }
 
 test.use({
@@ -106,6 +119,8 @@ test.describe('Packaging PRNs list is filtered by year (DP)', () => {
     page,
     request
   }) => {
+    skipWhenTheListRedirectsToCdp()
+
     const prns = await listAwaitingPrns(request, getOrgId('dp'))
     const standard = prns.find(
       (prn) => prn.decemberWaste === false && prn.obligationYear === YEAR
@@ -129,6 +144,8 @@ test.describe('Packaging PRNs list is filtered by year (DP)', () => {
   test('a page past the last shows the last page, not an empty list', async ({
     page
   }) => {
+    skipWhenTheListRedirectsToCdp()
+
     expect(await chooseYear(page, YEAR)).toBe(YEAR)
     const all = await listedNumbers(page)
     test.skip(all.length < 2, `Fewer than two ${YEAR} notes to page through`)
@@ -144,6 +161,8 @@ test.describe('Packaging PRNs list is filtered by year (DP)', () => {
   test('selections ticked on one year are cleared when the year changes', async ({
     page
   }) => {
+    skipWhenTheListRedirectsToCdp()
+
     await test.step(`tick a note on the ${YEAR} list`, async () => {
       expect(await chooseYear(page, YEAR)).toBe(YEAR)
       await page.goto(`${LIST}?pageSize=100`)
