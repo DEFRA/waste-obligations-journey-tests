@@ -52,7 +52,8 @@ async function tableScrollWidths(page) {
   await expect(tableArea).toBeVisible()
   return tableArea.evaluate((element) => ({
     clientWidth: element.clientWidth,
-    scrollWidth: element.scrollWidth
+    scrollWidth: element.scrollWidth,
+    overflowX: window.getComputedStyle(element).overflowX
   }))
 }
 
@@ -72,8 +73,17 @@ for (const { label, openList, storageState } of ACCOUNTS) {
       await openList({ page, prnsListPage }, YEAR)
 
       await test.step('the table scrolls inside its own area', async () => {
-        const { clientWidth, scrollWidth } = await tableScrollWidths(page)
+        const { clientWidth, scrollWidth, overflowX } =
+          await tableScrollWidths(page)
+        expect(['auto', 'scroll']).toContain(overflowX)
         expect(scrollWidth).toBeGreaterThan(clientWidth)
+      })
+
+      await test.step('the checkboxes sit inside the scrolling area', async () => {
+        const tableArea = page.getByRole('region', {
+          name: 'A list of PRNs and PERNs to select from.'
+        })
+        await expect(tableArea.getByRole('checkbox')).not.toHaveCount(0)
       })
 
       await test.step('the page does not scroll sideways', async () => {
