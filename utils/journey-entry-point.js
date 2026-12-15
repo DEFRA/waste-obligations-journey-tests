@@ -223,6 +223,13 @@ export function getObligationsChooseYearUrl(account) {
   return accountUrl(account, '/obligations/choose-year')
 }
 
+// The CDP page for a year whose deadline has passed and which has a submitted
+// certificate or statement of compliance, for the producer or the compliance
+// scheme.
+export function getPreviousYearUrl(account, year) {
+  return accountUrl(account, '/obligations/previous-year', year)
+}
+
 // The page that explains how one material's obligation was calculated, for the
 // producer or the compliance scheme. material is the page's slug ('aluminium',
 // 'glass', 'paper', 'plastic', 'steel' or 'wood').

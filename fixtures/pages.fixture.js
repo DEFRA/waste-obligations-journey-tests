@@ -4,6 +4,7 @@ import { LandingPage } from '../pages/landing-page.js'
 import { ChooseYearPage } from '../pages/choose-year-page.js'
 import { ObligationsPage } from '../pages/obligations-page.js'
 import { ComplianceRecordPage } from '../pages/compliance-record-page.js'
+import { PreviousYearPage } from '../pages/previous-year-page.js'
 import { MaterialCalculationPage } from '../pages/material-calculation-page.js'
 import { PrnsListPage } from '../pages/prns-list-page.js'
 import { PrnsCheckSelectionPage } from '../pages/prns-check-selection-page.js'
@@ -52,6 +53,9 @@ export const test = base.extend({
   },
   complianceRecordPage: async ({ page }, use) => {
     await use(new ComplianceRecordPage(page))
+  },
+  previousYearPage: async ({ page }, use) => {
+    await use(new PreviousYearPage(page))
   },
   materialCalculationPage: async ({ page }, use) => {
     await use(new MaterialCalculationPage(page))

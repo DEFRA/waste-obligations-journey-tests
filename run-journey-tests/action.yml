@@ -17,6 +17,12 @@ inputs:
   project:
     description: Playwright project to run. chromium-based chrome-android is the CI default.
     default: chrome-android
+  journey-now:
+    description: Optional RFC 3339 time to run the scenario at. It sets JOURNEY_NOW for the runner and starts the frontend at that time. Leave empty to use the real date.
+    default: ''
+  spec:
+    description: Optional spec file to run, relative to the journey tests (for example tests/obligations-previous-year.spec.js). When set, only the e2e profile runs, for that file. Leave empty to run every profile.
+    default: ''
 
 runs:
   using: composite
@@ -44,6 +50,20 @@ runs:
         echo "JOURNEY_TESTS_PATH=$GITHUB_WORKSPACE" >> "$GITHUB_ENV"
         echo "JOURNEY_TESTS_NODE_VERSION_FILE=.nvmrc" >> "$GITHUB_ENV"
         echo "JOURNEY_TESTS_PACKAGE_LOCK=package-lock.json" >> "$GITHUB_ENV"
+
+    - name: Set the scenario clock
+      if: inputs.journey-now != ''
+      shell: bash
+      env:
+        JOURNEY_NOW_INPUT: ${{ inputs.journey-now }}
+      run: |
+        set -euo pipefail
+        if ! [[ "$JOURNEY_NOW_INPUT" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$ ]]; then
+          echo "journey-now must look like 2027-02-01T09:00:00Z, got: $JOURNEY_NOW_INPUT" >&2
+          exit 1
+        fi
+        # The runner reads JOURNEY_NOW; the CI stack passes it to the frontend as its clock.
+        echo "JOURNEY_NOW=$JOURNEY_NOW_INPUT" >> "$GITHUB_ENV"
 
     - name: Resolve service revisions
       id: service-refs
@@ -319,12 +339,14 @@ runs:
         FEATURE_SHOW_PRNS_ON_CDP: 'true'
         FEATURE_MANAGE_OBLIGATIONS: 'true'
         FEATURE_ANALYTICS: 'true'
+        JOURNEY_SPEC: ${{ inputs.spec }}
       run: |
         SECONDS=0
         trap 'status=$?; printf -- "- Journey timing: %s: %ss (exit %s)\n" "Run e2e journeys" "$SECONDS" "$status" >> "$GITHUB_STEP_SUMMARY" || true; exit "$status"' EXIT
-        PROFILE=e2e npx playwright test --project=${{ inputs.project }} --output=test-results/e2e
+        PROFILE=e2e npx playwright test --project=${{ inputs.project }} --output=test-results/e2e ${JOURNEY_SPEC:+"$JOURNEY_SPEC"}
 
     - name: Run accessibility journeys
+      if: inputs.spec == ''
       working-directory: ${{ env.JOURNEY_TESTS_PATH }}
       shell: bash
       env:
@@ -352,6 +374,7 @@ runs:
         PROFILE=accessibility npx playwright test --project=${{ inputs.project }} --output=test-results/accessibility
 
     - name: Run security journeys
+      if: inputs.spec == ''
       working-directory: ${{ env.JOURNEY_TESTS_PATH }}
       shell: bash
       env:

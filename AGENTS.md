@@ -196,6 +196,16 @@ not change a shared environment's flags just to make a test pass.
   would. The sort/filter journey asserts filtered membership, each sort order
   and clear-all restoration. Locally, too few rows to verify a check is a
   failure; deployed runs record a warning annotation for each unverified check.
+- The previous-year journey (`obligations-previous-year.spec.js`) and the previous-year scan in
+  `accessibility.spec.js` need a year whose 31 January deadline has passed, so they skip on a runner whose
+  clock is earlier. To run them locally, start the frontend with `STARTUP_UTC_TIMESTAMP_OVERRIDE` after
+  31 January and set `JOURNEY_NOW` to the same time. In CI the `previous-year` job in
+  `.github/workflows/journey-tests.yml` does this: it runs the shared action with `journey-now` set to
+  1 February of the year after the backend's current compliance year, and `spec` set to the one file
+  (which limits the run to the e2e profile for that file, so the accessibility scan of the page is not part of the CI job: it runs when the accessibility profile is run locally with the shifted clock). `journey-now` sets `JOURNEY_NOW` for the runner and,
+  through `ci/compose.yml`, the frontend's clock; left empty it changes nothing. The journey creates a submitted
+  declaration through the backend only when the organisation has none for that year. The backend runs on the real
+  date and takes a declaration only for the current compliance year, which is why the clock is set relative to it.
 - Cancellation requests must always use an exact reason recognised by
   [waste-obligations-notifications](https://github.com/DEFRA/waste-obligations-notifications/blob/main/src/Consumer/Cancellation/CancellationEmailProducer.cs).
   Keep `CANCELLATION_REASONS` in `data/csoc.data.js` aligned with that service.

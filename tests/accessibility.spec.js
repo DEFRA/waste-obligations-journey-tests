@@ -13,6 +13,7 @@ import {
 import {
   getObligationMaterialUrl,
   getObligationsUrl,
+  getPreviousYearUrl,
   getWasteObligationsFrontendBaseUrl,
   usesPackagingEntryPoint
 } from '../utils/journey-entry-point.js'
@@ -32,6 +33,7 @@ import {
   resolveAcceptanceYears
 } from '../utils/prn-selection.js'
 import { getComplianceYear, getJourneyNow } from '../utils/journey-clock.js'
+import { reportSkippedSteps } from '../utils/skipped-steps.js'
 import { clearPrnsSelection } from '../utils/prns-selection.js'
 import {
   openAuthenticatedCsoPrnsList,
@@ -596,7 +598,8 @@ test.describe('Accessibility testing — Choose a year and Manage obligations', 
         page,
         chooseYearPage,
         obligationsPage,
-        complianceRecordPage
+        complianceRecordPage,
+        previousYearPage
       }) => {
         const year = getComplianceYear()
 
@@ -631,6 +634,28 @@ test.describe('Accessibility testing — Choose a year and Manage obligations', 
           )
           await analyseAccessibility(page, `${account}-compliance-record`)
         })
+
+        const previousYear = year - 1
+
+        // eslint-disable-next-line playwright/no-conditional-in-test -- the page exists only once a year has passed its deadline
+        if (previousYear >= 2026) {
+          await test.step(`${label} > ${previousYear} previous year`, async () => {
+            await page.goto(getPreviousYearUrl(account, previousYear).href, {
+              timeout: 60_000
+            })
+
+            // eslint-disable-next-line playwright/no-conditional-in-test -- without a submitted CSoC the service shows the obligations page instead
+            if (new URL(page.url()).pathname.endsWith('/previous-year')) {
+              await previousYearPage.expectLoadedFor(previousYear)
+              await analyseAccessibility(page, `${account}-previous-year`)
+            } else {
+              await reportSkippedSteps(
+                `${previousYear} previous year scan`,
+                `no submitted certificate or statement of compliance for ${previousYear}`
+              )
+            }
+          })
+        }
 
         await test.step(`${label} > Assert no accessibility issues`, () => {
           assertNoAccessibilityIssues()
