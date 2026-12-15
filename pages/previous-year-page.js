@@ -88,7 +88,7 @@ export class PreviousYearPage extends BasePage {
     for (const name of [
       document,
       'weld eich PRNs a’ch PERNs',
-      `lawrlwytho rhestr o'ch PRNs a'ch PERNs ar gyfer ${year} (CSV)`
+      `lawrlwytho rhestr o’ch PRNs a’ch PERNs ar gyfer ${year} (CSV)`
     ]) {
       await expect(this.main.getByRole('link', { name })).toBeVisible()
     }
