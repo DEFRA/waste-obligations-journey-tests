@@ -21,7 +21,7 @@ inputs:
     description: Optional RFC 3339 time to run the scenario at. It sets JOURNEY_NOW for the runner and starts the frontend at that time. Leave empty to use the real date.
     default: ''
   spec:
-    description: Optional spec file to run, relative to the journey tests (for example tests/obligations-previous-year.spec.js). When set, only the e2e profile runs, for that file. Leave empty to run every profile.
+    description: Optional spec file to run, relative to the journey tests (for example tests/obligations-previous-year.spec.js). When set, only the e2e profile runs, for that file, and a skipped scenario fails the run. Leave empty to run every profile.
     default: ''
 
 runs:
@@ -351,7 +351,13 @@ runs:
         else
           selection=(--grep-invert 'Previous year with a submitted CSoC')
         fi
-        PROFILE=e2e npx playwright test --project=${{ inputs.project }} --output=test-results/e2e "${selection[@]}"
+        log="$(mktemp)"
+        PROFILE=e2e npx playwright test --project=${{ inputs.project }} --output=test-results/e2e "${selection[@]}" | tee "$log"
+        # A named spec has a run set up for it, so every scenario in it must run.
+        if [ -n "$JOURNEY_SPEC" ] && grep -q 'SKIPPED SCENARIO:' "$log"; then
+          echo "::error::A scenario in $JOURNEY_SPEC was skipped, so it was not tested."
+          exit 1
+        fi
 
     - name: Run accessibility journeys
       if: inputs.spec == ''

@@ -127,10 +127,11 @@ private backend access.
   [utils/skipped-tests-reporter.js](utils/skipped-tests-reporter.js), including
   GitHub warning annotations. A passing run with skipped scenarios does not
   establish coverage for those scenarios.
-- The action's full e2e run leaves out the previous year journey
-  (`tests/obligations-previous-year.spec.js`); the job that sets the scenario
-  clock runs it by naming its `spec`. It fails, rather than skips, when the
-  organisation has no submitted CSoC and the API cannot take one.
+- The action's full e2e run and the accessibility and security profiles leave
+  out the previous year journey (`tests/obligations-previous-year.spec.js`); the
+  job that sets the scenario clock runs it by naming its `spec`, and fails if a
+  scenario is skipped. The accessibility profile scans the page from
+  `tests/accessibility.spec.js`.
 
 ## Feature flags, credentials and data
 

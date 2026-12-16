@@ -26,6 +26,7 @@ const PROFILE_IGNORE = {
     '**/csoc-submission*.spec.js',
     '**/obligations-material-calculation.spec.js',
     '**/obligations-choose-year-dp.spec.js',
+    '**/obligations-previous-year.spec.js',
     '**/prns-list-journey-dp.spec.js',
     '**/prn-accepted-view.spec.js',
     '**/prn-rejected-view.spec.js',
@@ -36,6 +37,7 @@ const PROFILE_IGNORE = {
   security: [
     '**/csoc-submission*.spec.js',
     '**/obligations-choose-year-dp.spec.js',
+    '**/obligations-previous-year.spec.js',
     '**/prns-list-journey-dp.spec.js',
     '**/prn-accepted-view.spec.js',
     '**/prn-rejected-view.spec.js',
