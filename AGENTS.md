@@ -126,9 +126,11 @@ private backend access.
 - Whole-scenario skips are made visible by
   [utils/skipped-tests-reporter.js](utils/skipped-tests-reporter.js), including
   GitHub warning annotations. A passing run with skipped scenarios does not
-  establish coverage for those scenarios. A run set up so that every selected
-  scenario can execute sets `FAIL_ON_SKIPPED_SCENARIOS=true` (the action's
-  `fail-on-skipped` input), which fails it on any skip.
+  establish coverage for those scenarios.
+- The action's full e2e run leaves out the previous year journey
+  (`tests/obligations-previous-year.spec.js`); the job that sets the scenario
+  clock runs it by naming its `spec`. It fails, rather than skips, when the
+  organisation has no submitted CSoC and the API cannot take one.
 
 ## Feature flags, credentials and data
 

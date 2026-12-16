@@ -115,8 +115,6 @@ jobs:
           packaging-waste-proxy: ${{ inputs.packaging-waste-proxy }}
           journey-now: ${{ steps.clock.outputs.now }}
           spec: tests/obligations-previous-year.spec.js
-          # The clock above makes both scenarios possible, so a skip is a fault.
-          fail-on-skipped: 'true'
         env:
           IS_CI: true
           EPR_USER_EMAIL: ${{ secrets.EPR_USER_EMAIL }}

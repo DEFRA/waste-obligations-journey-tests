@@ -66,13 +66,15 @@ for (const { account, label, authFile } of ACCOUNTS) {
       const declarations = await listDeclarations(request, orgId, previousYear)
       let createdDeclarationId
 
+      expect(
+        declarations.some(isSubmitted) ||
+          getComplianceYear(new Date()) === previousYear,
+        `The organisation has no submitted ${previousYear} CSoC, and the API runs on the real date so cannot take one`
+      ).toBe(true)
+
       try {
         // eslint-disable-next-line playwright/no-conditional-in-test -- create the submitted CSoC only when the organisation has none
         if (!declarations.some(isSubmitted)) {
-          skipUnlessEnabled(
-            getComplianceYear(new Date()) === previousYear,
-            `The API runs on the real date and cannot take a ${previousYear} declaration`
-          )
           const created = await createSubmittedDeclaration(
             request,
             orgId,
