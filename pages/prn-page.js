@@ -33,16 +33,6 @@ export function noteHeading(prn) {
 
 export const REPROCESSING_SITE_LABEL = 'Reprocessing site'
 
-// What a note awaiting acceptance says once the deadline of every year it
-// could go into has passed.
-export function expiredNoteText(prn) {
-  const type = noteType(prn)
-  return {
-    heading: `This ${type} has expired`,
-    text: `You cannot accept or reject this ${type} as the deadline to use it has passed.`
-  }
-}
-
 // The action buttons, the reject question's yes option and the download
 // control. The download prefix covers the awaiting and accepted wordings,
 // which share one locator.
@@ -106,25 +96,26 @@ export class PrnPage extends BasePage {
     )
   }
 
-  expiredInset() {
-    return this.page.locator('[data-testid="expired-note-inset"]')
-  }
-
-  // An expired note keeps its awaiting status and its download, says it has
-  // expired above the note, and offers no Accept or Reject.
+  // A note that can no longer go into any year keeps its awaiting status and
+  // its download, offers no Accept or Reject, and has no message above it. Its
+  // download does not say it is awaiting acceptance.
   async expectExpiredPrn(prn) {
-    const { heading, text } = expiredNoteText(prn)
     await expect(this.heading).toBeVisible()
     await this.expectNoteWording(prn)
-    await expect(this.expiredInset()).toContainText(heading)
-    await expect(this.expiredInset()).toContainText(text)
+    // The note's own number block is the only inset on the page.
+    await expect(
+      this.page.locator('.govuk-inset-text:not(.app-inset-text)')
+    ).toHaveCount(0)
+    await expect(this.page.locator('.govuk-warning-text')).toHaveCount(0)
     // 'Status' also matches the 'Status meaning' row, which comes after it.
     await expect(this.row('Status').first()).toContainText(
       'Awaiting acceptance'
     )
     await expect(this.acceptButton(prn)).toHaveCount(0)
     await expect(this.rejectButton(prn)).toHaveCount(0)
-    await expect(this.pdfButton()).toBeVisible()
+    await expect(this.pdfButton()).toHaveText(
+      `Download this ${noteType(prn)} as a PDF`
+    )
   }
 
   row(label) {

@@ -12,12 +12,11 @@ import {
   PRN_ACCOUNTS
 } from '../utils/prn-selection.js'
 import { expectPdf } from '../utils/pdf-download.js'
-import { expiredNoteText } from '../pages/prn-page.js'
+import { labelsExcludedFromPdf } from '../pages/prn-page.js'
 
-// A note awaiting acceptance whose years have all locked: its page says it has
-// expired and offers no Accept or Reject, its PDF still downloads, and the
-// accept and reject steps go back to the note. Nothing is accepted or
-// rejected. Each account opens a different type, so both wordings are covered.
+// A note awaiting acceptance whose years have all locked: its page offers no
+// Accept or Reject and shows no message, its PDF still downloads, and the accept
+// and reject steps go back to the note. Nothing is accepted or rejected. Each account opens a different type, so both wordings are covered.
 for (const { account, label, storageState, prnType } of PRN_ACCOUNTS) {
   test.describe(`Expired ${prnType} (${label})`, () => {
     test.use({ storageState })
@@ -27,7 +26,7 @@ for (const { account, label, storageState, prnType } of PRN_ACCOUNTS) {
 
     test.afterAll(() => removeExpiredPrns(account))
 
-    test('says it has expired and cannot be accepted or rejected', async ({
+    test('cannot be accepted or rejected, and still downloads', async ({
       page,
       request,
       prnPage
@@ -53,10 +52,9 @@ for (const { account, label, storageState, prnType } of PRN_ACCOUNTS) {
         await prnPage.expectExpiredPrn(prn)
       })
 
-      await test.step('its PDF downloads without the expired message', async () => {
-        const { heading } = expiredNoteText(prn)
+      await test.step('its PDF downloads', async () => {
         await expectPdf(await prnPage.download(prnPage.pdfButton()), prn, {
-          excludes: [heading]
+          excludes: labelsExcludedFromPdf(prn)
         })
       })
 
@@ -70,7 +68,7 @@ for (const { account, label, storageState, prnType } of PRN_ACCOUNTS) {
           await expect(page).toHaveURL(
             (current) => current.pathname === noteUrl.pathname
           )
-          await expect(prnPage.expiredInset()).toBeVisible()
+          await prnPage.expectExpiredPrn(prn)
         })
       }
     })
