@@ -17,6 +17,7 @@ import {
   deleteAllDeclarations,
   deleteDeclaration,
   getOrgId,
+  isLocalBackend,
   listDeclarations,
   setDeclarationStatus
 } from '../utils/waste-obligations-api.js'
@@ -164,7 +165,7 @@ for (const { account, label, authFile } of ACCOUNTS) {
       )
       // Setting up the scenario deletes the organisation's declarations.
       skipUnlessEnabled(
-        process.env.ENVIRONMENT === 'local',
+        process.env.ENVIRONMENT === 'local' && isLocalBackend(),
         'Declarations are removed only from a local stack'
       )
     })
@@ -185,6 +186,13 @@ for (const { account, label, authFile } of ACCOUNTS) {
           previousYear >= FIRST_PREVIOUS_YEAR,
           `A previous year can be chosen only once its 31 January deadline has passed: run with the frontend clock and JOURNEY_NOW set to a date after 31 January ${FIRST_PREVIOUS_YEAR + 1}`
         )
+
+        // Checked before anything is deleted: the cancelled scenario has to
+        // create a CSoC, and the API runs on the real date.
+        expect(
+          !cancelled || getComplianceYear(new Date()) === previousYear,
+          `The API runs on the real date so cannot take a ${previousYear} CSoC to cancel`
+        ).toBe(true)
 
         const orgId = getOrgId(account)
         await deleteAllDeclarations(request, orgId, previousYear)
