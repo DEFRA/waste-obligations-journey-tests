@@ -343,8 +343,8 @@ export const REJECTED_PRNS = {
 }
 
 // One note per account awaiting acceptance in last year, whose 31 January deadline has passed: it can go into no
-// year, so its page says it has expired. Seeded and removed by the expired-note journey only. The compliance scheme's
-// is a PERN, so both note types are covered.
+// year, so it cannot be accepted or rejected. Seeded and removed by the expired-note journey only. The compliance
+// scheme's is a PERN, so both note types are covered.
 const expiredNote = (prnNumber, isExport, materialName) => ({
   reprocessorExporterAgency: 'Environment Agency',
   issuerNotes: 'Journey expired note fixture',
