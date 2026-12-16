@@ -23,6 +23,9 @@ inputs:
   spec:
     description: Optional spec file to run, relative to the journey tests (for example tests/obligations-previous-year.spec.js). When set, only the e2e profile runs, for that file. Leave empty to run every profile.
     default: ''
+  fail-on-skipped:
+    description: Set to 'true' to fail the e2e run when any scenario is skipped. For a run set up so that every selected scenario can execute.
+    default: 'false'
 
 runs:
   using: composite
@@ -340,6 +343,7 @@ runs:
         FEATURE_MANAGE_OBLIGATIONS: 'true'
         FEATURE_ANALYTICS: 'true'
         JOURNEY_SPEC: ${{ inputs.spec }}
+        FAIL_ON_SKIPPED_SCENARIOS: ${{ inputs.fail-on-skipped }}
       run: |
         SECONDS=0
         trap 'status=$?; printf -- "- Journey timing: %s: %ss (exit %s)\n" "Run e2e journeys" "$SECONDS" "$status" >> "$GITHUB_STEP_SUMMARY" || true; exit "$status"' EXIT

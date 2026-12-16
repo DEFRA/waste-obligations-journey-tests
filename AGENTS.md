@@ -126,7 +126,9 @@ private backend access.
 - Whole-scenario skips are made visible by
   [utils/skipped-tests-reporter.js](utils/skipped-tests-reporter.js), including
   GitHub warning annotations. A passing run with skipped scenarios does not
-  establish coverage for those scenarios.
+  establish coverage for those scenarios. A run set up so that every selected
+  scenario can execute sets `FAIL_ON_SKIPPED_SCENARIOS=true` (the action's
+  `fail-on-skipped` input), which fails it on any skip.
 
 ## Feature flags, credentials and data
 

@@ -35,3 +35,27 @@ test('skipped scenarios report reasons and escaped GitHub warnings without chang
     else process.env.GITHUB_ACTIONS = originalGithubActions
   }
 })
+
+test('fails the run for a skipped scenario only when asked to', () => {
+  const originalWrite = process.stdout.write
+  const originalFail = process.env.FAIL_ON_SKIPPED_SCENARIOS
+  process.stdout.write = () => true
+  try {
+    const scenario = { titlePath: () => ['scenario'], annotations: [] }
+    const skipped = new SkippedTestsReporter()
+    skipped.onTestEnd(scenario, { status: 'skipped' })
+    const allRan = new SkippedTestsReporter()
+    allRan.onTestEnd(scenario, { status: 'passed' })
+
+    delete process.env.FAIL_ON_SKIPPED_SCENARIOS
+    assert.equal(skipped.onEnd(), undefined)
+
+    process.env.FAIL_ON_SKIPPED_SCENARIOS = 'true'
+    assert.deepEqual(skipped.onEnd(), { status: 'failed' })
+    assert.equal(allRan.onEnd(), undefined)
+  } finally {
+    process.stdout.write = originalWrite
+    if (originalFail === undefined) delete process.env.FAIL_ON_SKIPPED_SCENARIOS
+    else process.env.FAIL_ON_SKIPPED_SCENARIOS = originalFail
+  }
+})

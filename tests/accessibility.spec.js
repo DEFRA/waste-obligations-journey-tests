@@ -33,7 +33,6 @@ import {
   resolveAcceptanceYears
 } from '../utils/prn-selection.js'
 import { getComplianceYear, getJourneyNow } from '../utils/journey-clock.js'
-import { reportSkippedSteps } from '../utils/skipped-steps.js'
 import { clearPrnsSelection } from '../utils/prns-selection.js'
 import {
   openAuthenticatedCsoPrnsList,
@@ -644,16 +643,8 @@ test.describe('Accessibility testing — Choose a year and Manage obligations', 
               timeout: 60_000
             })
 
-            // eslint-disable-next-line playwright/no-conditional-in-test -- without a submitted CSoC the service shows the obligations page instead
-            if (new URL(page.url()).pathname.endsWith('/previous-year')) {
-              await previousYearPage.expectLoadedFor(previousYear)
-              await analyseAccessibility(page, `${account}-previous-year`)
-            } else {
-              await reportSkippedSteps(
-                `${previousYear} previous year scan`,
-                `no submitted certificate or statement of compliance for ${previousYear}`
-              )
-            }
+            await previousYearPage.expectLoadedFor(previousYear)
+            await analyseAccessibility(page, `${account}-previous-year`)
           })
         }
 

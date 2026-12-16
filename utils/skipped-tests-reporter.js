@@ -36,5 +36,15 @@ export default class SkippedTestsReporter {
         `\n[journey] WARNING: ${this.skipped} scenario(s) SKIPPED — these scenarios were NOT tested. See reasons above.\n`
       )
     }
+
+    // A run set up to make its scenarios possible must not pass without them.
+    if (this.skipped > 0 && process.env.FAIL_ON_SKIPPED_SCENARIOS === 'true') {
+      process.stdout.write(
+        '[journey] ERROR: FAIL_ON_SKIPPED_SCENARIOS is set, so the run fails.\n'
+      )
+      return { status: 'failed' }
+    }
+
+    return undefined
   }
 }
