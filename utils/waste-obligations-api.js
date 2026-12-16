@@ -322,3 +322,56 @@ export async function deleteAllDeclarations(request, orgId, obligationYear) {
   }
   return declarations.length
 }
+
+// A submitted declaration for the organisation and year, so a page that needs
+// one has it whatever else has run. The API runs on the real date and takes a
+// declaration only for the current compliance year.
+export async function createSubmittedDeclaration(
+  request,
+  orgId,
+  obligationYear,
+  account = 'dp'
+) {
+  const isCso = account === 'cso'
+  const user = getSubmitterUser()
+  const response = await request.post(
+    `${getBackendBaseUrl()}/organisations/${orgId}/compliance-declarations`,
+    {
+      headers: buildHeaders(await getAuthHeader()),
+      data: {
+        organisation: {
+          id: orgId,
+          registrationType: isCso ? 'ComplianceScheme' : 'DirectProducer',
+          ...(isCso
+            ? {
+                complianceSchemeName: 'Example Compliance Scheme',
+                schemeOperatorName: 'Example Operator Ltd'
+              }
+            : { name: 'Example Producer Ltd' }),
+          referenceNumber: isCso ? '200001' : '100001',
+          address: {
+            addressLine1: '1 Example Street',
+            addressLine2: '',
+            town: 'Bristol',
+            county: 'Avon',
+            postcode: 'BS1 1AA',
+            country: 'UK'
+          },
+          regulator: 'Environment Agency',
+          regulatorEmail: 'regulator@example.com'
+        },
+        obligationYear,
+        obligations: [],
+        obligationStatus: 'Met',
+        submitterName: user.name,
+        user: { ...user, locale: 'en' }
+      }
+    }
+  )
+  if (!response.ok()) {
+    throw new Error(
+      `POST compliance-declaration failed: ${response.status()} ${await response.text()}`
+    )
+  }
+  return response.json()
+}

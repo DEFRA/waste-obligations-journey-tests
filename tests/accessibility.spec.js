@@ -13,6 +13,7 @@ import {
 import {
   getObligationMaterialUrl,
   getObligationsUrl,
+  getPreviousYearUrl,
   getWasteObligationsFrontendBaseUrl,
   usesPackagingEntryPoint
 } from '../utils/journey-entry-point.js'
@@ -596,7 +597,8 @@ test.describe('Accessibility testing — Choose a year and Manage obligations', 
         page,
         chooseYearPage,
         obligationsPage,
-        complianceRecordPage
+        complianceRecordPage,
+        previousYearPage
       }) => {
         const year = getComplianceYear()
 
@@ -631,6 +633,20 @@ test.describe('Accessibility testing — Choose a year and Manage obligations', 
           )
           await analyseAccessibility(page, `${account}-compliance-record`)
         })
+
+        const previousYear = year - 1
+
+        // eslint-disable-next-line playwright/no-conditional-in-test -- the page exists only once a year has passed its deadline
+        if (previousYear >= 2026) {
+          await test.step(`${label} > ${previousYear} previous year`, async () => {
+            await page.goto(getPreviousYearUrl(account, previousYear).href, {
+              timeout: 60_000
+            })
+
+            await previousYearPage.expectLoadedFor(previousYear)
+            await analyseAccessibility(page, `${account}-previous-year`)
+          })
+        }
 
         await test.step(`${label} > Assert no accessibility issues`, () => {
           assertNoAccessibilityIssues()

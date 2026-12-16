@@ -165,6 +165,8 @@ services:
       NODE_ENV: production
       FEATURE_SHOW_PRNS: "true"
       FEATURE_MANAGE_OBLIGATIONS: "true"
+      # Empty unless the run sets JOURNEY_NOW: the frontend then starts at that time.
+      STARTUP_UTC_TIMESTAMP_OVERRIDE: ${JOURNEY_NOW:-}
       REDIS_HOST: redis
       REDIS_TLS: "false"
       USE_SINGLE_INSTANCE_CACHE: "true"

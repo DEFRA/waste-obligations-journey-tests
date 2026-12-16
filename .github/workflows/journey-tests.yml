@@ -84,3 +84,46 @@ jobs:
           WASTE_OBLIGATION_SUBMITTER_EMAIL: submitter@example.com
           WASTE_OBLIGATIONS_FRONTEND_B2C_CLIENT_SECRET: ${{ secrets.WASTE_OBLIGATIONS_FRONTEND_B2C_CLIENT_SECRET }}
           GOVUK_NOTIFY_API_KEY: ${{ secrets.GOVUK_NOTIFY_API_KEY }}
+
+  previous-year:
+    if: github.actor != 'dependabot[bot]' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    name: Previous year page (clock after the deadline)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+
+      # The backend runs on the real date and takes a declaration only for the
+      # current compliance year (February to January). Starting the frontend on
+      # 1 February of the next year makes that year a previous year whose
+      # deadline has passed, so the journey can submit a CSoC for it.
+      - name: Work out the scenario clock
+        id: clock
+        shell: bash
+        run: |
+          set -euo pipefail
+          year=$(date -u +%Y)
+          if [ "$(date -u +%m)" = "01" ]; then year=$((year - 1)); fi
+          echo "now=$((year + 1))-02-01T09:00:00Z" >> "$GITHUB_OUTPUT"
+
+      - name: Run journeys
+        uses: ./run-journey-tests
+        with:
+          journey-tests-ref: ''
+          waste-obligations: ${{ inputs.waste-obligations }}
+          waste-obligations-frontend: ${{ inputs.waste-obligations-frontend }}
+          packaging-waste-proxy: ${{ inputs.packaging-waste-proxy }}
+          journey-now: ${{ steps.clock.outputs.now }}
+          spec: tests/obligations-previous-year.spec.js
+        env:
+          IS_CI: true
+          EPR_USER_EMAIL: ${{ secrets.EPR_USER_EMAIL }}
+          EPR_USER_PASSWORD: ${{ secrets.EPR_USER_PASSWORD }}
+          EPR_CSO_USER_EMAIL: ${{ secrets.EPR_CSO_USER_EMAIL }}
+          EPR_CSO_USER_PASSWORD: ${{ secrets.EPR_CSO_USER_PASSWORD }}
+          WASTE_OBLIGATION_ORG_ID: e2316c5e-d434-41da-8274-494dc0762d20
+          WASTE_OBLIGATION_CSO_ORG_ID: d93376e3-0681-46be-aeb4-7450a2e784d8
+          WASTE_OBLIGATION_SUBMITTER_ID: 98b1e75b-5f36-4d0e-91ae-84fe9b6ce794
+          WASTE_OBLIGATION_SUBMITTER_EMAIL: submitter@example.com
+          WASTE_OBLIGATIONS_FRONTEND_B2C_CLIENT_SECRET: ${{ secrets.WASTE_OBLIGATIONS_FRONTEND_B2C_CLIENT_SECRET }}
+          GOVUK_NOTIFY_API_KEY: ${{ secrets.GOVUK_NOTIFY_API_KEY }}
