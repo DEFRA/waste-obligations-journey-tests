@@ -4,6 +4,11 @@ export const REGULATOR_EMAIL_DP =
   'packaging-producers@environment-agency.gov.uk'
 export const REGULATOR_EMAIL_CSO = 'producer.responsibility@sepa.org.uk'
 
+// The regulator the previous year page names for the test organisations: neither
+// has a country set, so both have the Environment Agency.
+export const PREVIOUS_YEAR_CONTACT_EMAIL =
+  'packagingproducers@environment-agency.gov.uk'
+
 export const EXPECTED_ORG_DP = {
   name: 'POP QUEST LTD',
   id: '100003',
