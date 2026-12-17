@@ -45,14 +45,14 @@ for (const { account, label, authFile } of ACCOUNTS) {
       )
     })
 
-    test('2025 opens the compliance record, with the regulator contact', async ({
+    test('2025 opens its record page, with the regulator contact', async ({
       page,
       complianceRecordPage
     }) => {
       await page.goto(cdpObligationsUrl(account, 2025), { timeout: 60_000 })
 
       await complianceRecordPage.expectLoadedFor(2025, account)
-      await complianceRecordPage.expectProcessedOutsideService(2025, account)
+      await complianceRecordPage.expectNotSubmittedInService(2025, account)
       await complianceRecordPage.expectRegulatorContact()
       expect(new URL(page.url()).pathname).toContain(
         '/obligations/compliance-record'

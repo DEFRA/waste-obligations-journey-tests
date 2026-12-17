@@ -1,10 +1,10 @@
 import { expect } from '@playwright/test'
 import { BasePage } from './base-page.js'
 
-// The CDP page shown for 2025 and earlier: there are no obligations to manage
-// and the certificate or statement of compliance was processed outside the
-// service. Its heading is found by role within the main content, and its text
-// is asserted with toHaveText so a failure shows the text received.
+// The CDP page shown for 2025 and earlier: the previous year page for 2025,
+// with no certificate or statement of compliance to view, as none was submitted
+// in this service. Its heading is found by role within the main content, and
+// its text is asserted with toContainText so a failure shows the text received.
 export class ComplianceRecordPage extends BasePage {
   constructor(page) {
     super(page)
@@ -12,24 +12,26 @@ export class ComplianceRecordPage extends BasePage {
 
     this.main = main
     this.heading = main.getByRole('heading', { level: 1 })
-    this.prnsCard = main.getByRole('heading', { level: 2 })
     this.regulatorEmailLink = main.getByRole('link', { name: /@/ })
+    this.csocLink = main.getByRole('link', { name: /of compliance/i })
   }
 
   async expectLoadedFor(year, account) {
     const document = account === 'cso' ? 'statement' : 'certificate'
 
-    await expect(this.heading).toHaveText(
-      new RegExp(`^your ${document} of compliance record for ${year}$`, 'i')
+    await expect(this.heading).toHaveText(`Your ${year} recycling obligations`)
+    await expect(this.main).toContainText(
+      `You cannot view your ${year} ${document} of compliance`
     )
   }
 
-  async expectProcessedOutsideService(year, account) {
-    const documents = account === 'cso' ? 'statements' : 'certificates'
+  async expectNotSubmittedInService(year, account) {
+    const document = account === 'cso' ? 'statement' : 'certificate'
 
     await expect(this.main).toContainText(
-      `We cannot show ${documents} of compliance for ${year}, because they were processed outside the service.`
+      `You cannot view your ${year} ${document} of compliance because it was not submitted in the Report packaging data service.`
     )
+    await expect(this.csocLink).toHaveCount(0)
   }
 
   async expectRegulatorContact() {
@@ -38,7 +40,7 @@ export class ComplianceRecordPage extends BasePage {
 
   downloadLink(year) {
     return this.main.getByRole('link', {
-      name: `Download a list of your PRNs and PERNs for ${year} (CSV)`
+      name: `download a list of your ${year} PRNs and PERNs (CSV)`
     })
   }
 

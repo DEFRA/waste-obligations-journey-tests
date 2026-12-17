@@ -254,7 +254,7 @@ test.describe('Security scan — CSOC journey', () => {
   })
 })
 
-// 2025's obligations were met outside the service, so its year opens the
+// 2025 can no longer be managed, so its year opens the
 // compliance record and its PRN and PERN download.
 const COMPLIANCE_RECORD_YEAR = 2025
 
