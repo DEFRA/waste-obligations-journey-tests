@@ -8,6 +8,7 @@ import {
 } from '../utils/environment-features.js'
 import { PREVIOUS_YEAR_CONTACT_EMAIL } from '../data/csoc.data.js'
 import {
+  getComplianceRecordUrl,
   getObligationsUrl,
   getWasteObligationsFrontendBaseUrl,
   usesPackagingEntryPoint
@@ -79,18 +80,31 @@ for (const { account, label, authFile } of ACCOUNTS) {
       )
     })
 
-    test('2025 record page is in Welsh when Welsh is chosen', async ({
-      page,
-      complianceRecordPage
-    }) => {
-      await page.goto(cdpObligationsUrl(account, 2025), { timeout: 60_000 })
-      await complianceRecordPage.chooseWelsh()
+    test.describe('in Welsh', () => {
+      // The language is kept in the saved sign-in session, which later tests
+      // reuse, so English is switched back afterwards.
+      test.afterEach(async ({ page }) => {
+        const url = new URL(
+          getComplianceRecordUrl(account).toString(),
+          getWasteObligationsFrontendBaseUrl()
+        )
+        url.searchParams.set('lang', 'en')
+        await page.goto(url.toString(), { timeout: 60_000 })
+      })
 
-      await complianceRecordPage.expectLoadedInWelsh(
-        2025,
-        account,
-        PREVIOUS_YEAR_CONTACT_EMAIL
-      )
+      test('2025 record page is in Welsh when Welsh is chosen', async ({
+        page,
+        complianceRecordPage
+      }) => {
+        await page.goto(cdpObligationsUrl(account, 2025), { timeout: 60_000 })
+        await complianceRecordPage.chooseWelsh()
+
+        await complianceRecordPage.expectLoadedInWelsh(
+          2025,
+          account,
+          PREVIOUS_YEAR_CONTACT_EMAIL
+        )
+      })
     })
 
     test('a year beyond next year opens the current year', async ({
