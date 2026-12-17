@@ -186,6 +186,7 @@ test.describe('Producer PRNs list sort and filter controls (DP)', () => {
     await test.step('clear all resets sort and material filter, restoring the original list', async () => {
       await prnsListPage.clickClearAll()
 
+      await expect(prnsListPage.sortSelect).toBeFocused()
       await expect(
         prnsListPage.sortSelect.locator('option:checked')
       ).toHaveText('Date issued (newest first)')
