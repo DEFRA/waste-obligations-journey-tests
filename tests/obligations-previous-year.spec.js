@@ -7,15 +7,25 @@ import {
   skipUnlessCsocEnabled,
   FEATURE_MANAGE_OBLIGATIONS
 } from '../utils/environment-features.js'
-import { usesPackagingEntryPoint } from '../utils/journey-entry-point.js'
+import {
+  getObligationsChooseYearUrl,
+  usesPackagingEntryPoint
+} from '../utils/journey-entry-point.js'
 import { getComplianceYear } from '../utils/journey-clock.js'
 import {
   createSubmittedDeclaration,
+  deleteAllDeclarations,
   deleteDeclaration,
   getOrgId,
-  listDeclarations
+  isLocalBackend,
+  listDeclarations,
+  setDeclarationStatus
 } from '../utils/waste-obligations-api.js'
-import { DECLARATION_STATUS } from '../data/csoc.data.js'
+import {
+  CANCELLATION_REASONS,
+  DECLARATION_STATUS,
+  PREVIOUS_YEAR_CONTACT_EMAIL
+} from '../data/csoc.data.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const AUTH_DIR = path.join(__dirname, '..', 'playwright', '.auth')
@@ -33,6 +43,14 @@ const isSubmitted = (declaration) =>
   [DECLARATION_STATUS.Submitted, DECLARATION_STATUS.Accepted].includes(
     declaration.status
   )
+
+// The language is kept in the session, which the scenarios of an account share,
+// and each one ends in Welsh.
+const englishChooseYearUrl = (account) => {
+  const url = getObligationsChooseYearUrl(account)
+  url.searchParams.set('lang', 'en')
+  return url.href
+}
 
 for (const { account, label, authFile } of ACCOUNTS) {
   test.describe(`Previous year with a submitted CSoC - ${label}`, () => {
@@ -84,7 +102,7 @@ for (const { account, label, authFile } of ACCOUNTS) {
           createdDeclarationId = created.id
         }
 
-        await chooseYearPage.goto(account)
+        await previousYearPage.page.goto(englishChooseYearUrl(account))
         await chooseYearPage.expectLoaded()
         await chooseYearPage.selectYear(previousYear)
         await chooseYearPage.clickContinue()
@@ -131,5 +149,97 @@ for (const { account, label, authFile } of ACCOUNTS) {
         }
       }
     })
+  })
+}
+
+for (const { account, label, authFile } of ACCOUNTS) {
+  test.describe(`Previous year with no submitted CSoC - ${label}`, () => {
+    test.use({ storageState: path.join(AUTH_DIR, authFile) })
+
+    test.beforeEach(() => {
+      skipUnlessFeatureFlagEnabled(FEATURE_MANAGE_OBLIGATIONS)
+      skipUnlessCsocEnabled()
+      skipUnlessEnabled(
+        !usesPackagingEntryPoint(),
+        'The previous year page is reached from the CDP Choose a year page'
+      )
+      // Setting up the scenario deletes the organisation's declarations.
+      skipUnlessEnabled(
+        process.env.ENVIRONMENT === 'local' && isLocalBackend(),
+        'Declarations are removed only from a local stack'
+      )
+    })
+
+    for (const { state, cancelled } of [
+      { state: 'was never submitted', cancelled: false },
+      { state: 'the regulator cancelled', cancelled: true }
+    ]) {
+      test(`choosing a year whose CSoC ${state} says why it is not shown and who to contact`, async ({
+        request,
+        chooseYearPage,
+        previousYearPage
+      }) => {
+        const previousYear = getComplianceYear() - 1
+        const email = PREVIOUS_YEAR_CONTACT_EMAIL
+
+        skipUnlessEnabled(
+          previousYear >= FIRST_PREVIOUS_YEAR,
+          `A previous year can be chosen only once its 31 January deadline has passed: run with the frontend clock and JOURNEY_NOW set to a date after 31 January ${FIRST_PREVIOUS_YEAR + 1}`
+        )
+
+        // Checked before anything is deleted: the cancelled scenario has to
+        // create a CSoC, and the API runs on the real date.
+        expect(
+          !cancelled || getComplianceYear(new Date()) === previousYear,
+          `The API runs on the real date so cannot take a ${previousYear} CSoC to cancel`
+        ).toBe(true)
+
+        const orgId = getOrgId(account)
+        await deleteAllDeclarations(request, orgId, previousYear)
+
+        try {
+          // eslint-disable-next-line playwright/no-conditional-in-test -- only the cancelled scenario needs a CSoC
+          if (cancelled) {
+            const { id } = await createSubmittedDeclaration(
+              request,
+              orgId,
+              previousYear,
+              account
+            )
+            await setDeclarationStatus(
+              request,
+              orgId,
+              id,
+              DECLARATION_STATUS.Cancelled,
+              CANCELLATION_REASONS.RecyclingObligationsChanged,
+              account
+            )
+          }
+
+          await previousYearPage.page.goto(englishChooseYearUrl(account))
+          await chooseYearPage.expectLoaded()
+          await chooseYearPage.selectYear(previousYear)
+          await chooseYearPage.clickContinue()
+
+          await previousYearPage.expectLoadedFor(previousYear)
+          await previousYearPage.expectNoSubmittedCsocMessage(
+            previousYear,
+            account,
+            email
+          )
+          await previousYearPage.expectNothingToManage(previousYear, email)
+          await previousYearPage.expectNoObligationsTable()
+
+          await previousYearPage.chooseWelsh()
+          await previousYearPage.expectWelshNoSubmittedCsocContent(
+            previousYear,
+            account,
+            email
+          )
+        } finally {
+          await deleteAllDeclarations(request, orgId, previousYear)
+        }
+      })
+    }
   })
 }

@@ -13,6 +13,15 @@ export function getBackendBaseUrl() {
   return `https://waste-obligations.${env}.cdp-int.defra.cloud`
 }
 
+// This machine, or the service name of the CI compose stack.
+const LOCAL_BACKEND_HOSTS = ['localhost', '127.0.0.1', 'waste-obligations']
+
+// Whether the API the helpers will call is a local one. ENVIRONMENT alone does
+// not say, as WASTE_OBLIGATIONS_API_BASE_URL takes precedence over it.
+export function isLocalBackend() {
+  return LOCAL_BACKEND_HOSTS.includes(new URL(getBackendBaseUrl()).hostname)
+}
+
 export function getOrgId(account = 'dp') {
   return requireEnv(
     account === 'cso'

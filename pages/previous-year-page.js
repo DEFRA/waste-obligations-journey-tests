@@ -1,9 +1,12 @@
 import { expect } from '@playwright/test'
 import { BasePage } from './base-page.js'
 
-// The CDP page shown for a year whose deadline has passed and which has a
-// submitted certificate or statement of compliance: a heading, an intro and
-// three links, with no obligations table.
+const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+// The CDP page shown for a year whose deadline has passed: a heading, an intro
+// and links, with no obligations table. With no submitted certificate or
+// statement of compliance, a message and the regulator's contact line take the
+// place of the link to it.
 export class PreviousYearPage extends BasePage {
   constructor(page) {
     super(page)
@@ -72,14 +75,66 @@ export class PreviousYearPage extends BasePage {
     await this.page.getByRole('link', { name: 'Cymraeg' }).first().click()
   }
 
-  // The ticket's Welsh for the heading, the intro and the three links.
-  async expectWelshContent(year, account) {
+  async expectNoSubmittedCsocMessage(year, account, email) {
+    const document = account === 'cso' ? 'statement' : 'certificate'
+
+    await expect(this.main).toContainText(
+      `We cannot show your ${year} ${document} of compliance because you did not submit it by the 31 January ${year + 1} deadline.`
+    )
+    await expect(this.main).toContainText(
+      new RegExp(`Contact\\s+${escapeRegExp(email)}\\s+if you need help\\.`)
+    )
+    await this.expectEmailLink(email)
+  }
+
+  async expectEmailLink(email) {
+    await expect(this.main.getByRole('link', { name: email })).toHaveAttribute(
+      'href',
+      `mailto:${email}`
+    )
+  }
+
+  // Only the two PRN and PERN links and the regulator's email: nothing to view,
+  // submit or resubmit a certificate or statement, and nothing to accept or
+  // reject.
+  async expectNothingToManage(year, email) {
+    await expect(this.main.getByRole('link')).toHaveText([
+      'view your PRNs and PERNs',
+      `download a list of your ${year} PRNs and PERNs (CSV)`,
+      email
+    ])
+    await expect(this.main.locator('button, input, select')).toHaveCount(0)
+    await expect(this.main).not.toContainText(/awaiting/i)
+  }
+
+  async expectWelshNoSubmittedCsocContent(year, account, email) {
+    const document =
+      account === 'cso' ? 'datganiad cydymffurfio' : 'tystysgrif cydymffurfio'
+
+    await this.expectWelshIntro(year)
+    await expect(this.main).toContainText(
+      `Allwn ni ddim dangos eich ${document} ar gyfer ${year} am eich bod chi heb ei chyflwyno erbyn y dyddiad cau, sef 31 Ionawr ${year + 1}.`
+    )
+    await expect(this.main).toContainText(
+      new RegExp(
+        `Anfonwch neges ebost at\\s+${escapeRegExp(email)}\\s+os oes arnoch chi angen help\\.`
+      )
+    )
+    await this.expectEmailLink(email)
+  }
+
+  async expectWelshIntro(year) {
     await expect(this.heading).toHaveText(
       `Eich rhwymedigaethau ailgylchu ar gyfer ${year}`
     )
     await expect(this.main).toContainText(
       `Allwch chi ddim rheoli’ch rhwymedigaethau ar gyfer ${year} am fod y dyddiad cau wedi mynd heibio. Gallwch chi:`
     )
+  }
+
+  // The Welsh for the heading, the intro and the three links.
+  async expectWelshContent(year, account) {
+    await this.expectWelshIntro(year)
     const document =
       account === 'cso'
         ? `gweld eich datganiad cydymffurfio ${year}`
