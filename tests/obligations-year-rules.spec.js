@@ -53,10 +53,21 @@ for (const { account, label, authFile } of ACCOUNTS) {
 
       await complianceRecordPage.expectLoadedFor(2025, account)
       await complianceRecordPage.expectNotSubmittedInService(2025, account)
+      await complianceRecordPage.expectNothingToManage(2025)
       await complianceRecordPage.expectRegulatorContact()
       expect(new URL(page.url()).pathname).toContain(
         '/obligations/compliance-record'
       )
+    })
+
+    test('2025 record page is in Welsh when Welsh is chosen', async ({
+      page,
+      complianceRecordPage
+    }) => {
+      await page.goto(cdpObligationsUrl(account, 2025), { timeout: 60_000 })
+      await complianceRecordPage.chooseWelsh()
+
+      await complianceRecordPage.expectLoadedInWelsh(2025, account)
     })
 
     test('a year beyond next year opens the current year', async ({

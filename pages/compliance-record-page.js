@@ -5,6 +5,8 @@ import { BasePage } from './base-page.js'
 // with no certificate or statement of compliance to view, as none was submitted
 // in this service. Its heading is found by role within the main content, and
 // its text is asserted with toContainText so a failure shows the text received.
+
+const WELSH_DOCUMENT = { dp: 'tystysgrif', cso: 'datganiad' }
 export class ComplianceRecordPage extends BasePage {
   constructor(page) {
     super(page)
@@ -14,6 +16,9 @@ export class ComplianceRecordPage extends BasePage {
     this.heading = main.getByRole('heading', { level: 1 })
     this.regulatorEmailLink = main.getByRole('link', { name: /@/ })
     this.csocLink = main.getByRole('link', { name: /of compliance/i })
+    this.table = main.getByRole('table')
+    this.button = main.getByRole('button')
+    this.acceptOrRejectLink = main.getByRole('link', { name: /accept|reject/i })
   }
 
   async expectLoadedFor(year, account) {
@@ -32,6 +37,37 @@ export class ComplianceRecordPage extends BasePage {
       `You cannot view your ${year} ${document} of compliance because it was not submitted in the Report packaging data service.`
     )
     await expect(this.csocLink).toHaveCount(0)
+  }
+
+  // The page only reports on the year: nothing on it to manage.
+  async expectNothingToManage(year) {
+    await expect(this.main).toContainText(
+      `You cannot manage your ${year} recycling obligations because the deadline has passed. You can:`
+    )
+    await expect(this.table).toHaveCount(0)
+    await expect(this.button).toHaveCount(0)
+    await expect(this.acceptOrRejectLink).toHaveCount(0)
+    await expect(this.main).not.toContainText(/awaiting/i)
+  }
+
+  async chooseWelsh() {
+    await this.page.getByRole('link', { name: 'Cymraeg' }).first().click()
+  }
+
+  async expectLoadedInWelsh(year, account) {
+    await expect(this.heading).toHaveText(
+      `Eich rhwymedigaethau ailgylchu ar gyfer ${year}`
+    )
+    for (const text of [
+      `Allwch chi ddim rheoli’ch rhwymedigaethau ar gyfer ${year} am fod y dyddiad cau wedi mynd heibio. Gallwch chi:`,
+      'weld eich PRNs a’ch PERNs',
+      `lawrlwytho rhestr o’ch PRNs a’ch PERNs ar gyfer ${year} (CSV)`,
+      `Allwch chi ddim gweld eich ${WELSH_DOCUMENT[account]} cydymffurfio ar gyfer ${year} am na chafodd ei chyflwyno yn y gwasanaeth Rhoi gwybod am ddata pecynwaith.`,
+      'Anfonwch neges ebost at',
+      'os oes arnoch chi angen help.'
+    ]) {
+      await expect(this.main).toContainText(text)
+    }
   }
 
   async expectRegulatorContact() {
