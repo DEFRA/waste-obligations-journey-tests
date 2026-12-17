@@ -36,13 +36,13 @@ const LANGUAGES = [
     lang: 'en',
     searchHeading: /^search prns and perns$/i,
     manageLink: 'View all PRNs and PERNs',
-    recordLink: 'View PRNs and PERNs issued in 2025'
+    recordLink: 'view your PRNs and PERNs'
   },
   {
     lang: 'cy',
     searchHeading: /^chwilio prns a perns$/i,
     manageLink: 'Gweld yr holl PERNs a PRNs',
-    recordLink: 'Gweld PRNs a PERNs a roddwyd yn 2025'
+    recordLink: 'weld eich PRNs a’ch PERNs'
   }
 ]
 
@@ -302,7 +302,7 @@ for (const { account, label, authFile } of ACCOUNTS) {
         await chooseYearPage.expectLoaded()
         await chooseYearPage.selectYear(2025)
         await chooseYearPage.clickContinue()
-        await complianceRecordPage.expectLoadedFor(2025, account)
+        await complianceRecordPage.expectLoadedFor(2025)
       })
 
       const searchUrl = await readSearchLink(page, recordLink)

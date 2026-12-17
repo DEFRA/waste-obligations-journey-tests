@@ -571,7 +571,7 @@ test.describe('Accessibility testing — Material calculation pages', () => {
   }
 })
 
-// 2025's obligations were met outside the service, so its year opens the
+// 2025 can no longer be managed, so its year opens the
 // compliance record instead of Manage obligations.
 const COMPLIANCE_RECORD_YEAR = 2025
 
@@ -627,10 +627,7 @@ test.describe('Accessibility testing — Choose a year and Manage obligations', 
             getObligationsUrl(account, COMPLIANCE_RECORD_YEAR).href,
             { timeout: 60_000 }
           )
-          await complianceRecordPage.expectLoadedFor(
-            COMPLIANCE_RECORD_YEAR,
-            account
-          )
+          await complianceRecordPage.expectLoadedFor(COMPLIANCE_RECORD_YEAR)
           await analyseAccessibility(page, `${account}-compliance-record`)
         })
 

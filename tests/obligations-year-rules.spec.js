@@ -6,7 +6,9 @@ import {
   skipUnlessEnabled,
   FEATURE_MANAGE_OBLIGATIONS
 } from '../utils/environment-features.js'
+import { PREVIOUS_YEAR_CONTACT_EMAIL } from '../data/csoc.data.js'
 import {
+  getComplianceRecordUrl,
   getObligationsUrl,
   getWasteObligationsFrontendBaseUrl,
   usesPackagingEntryPoint
@@ -45,18 +47,73 @@ for (const { account, label, authFile } of ACCOUNTS) {
       )
     })
 
-    test('2025 opens the compliance record, with the regulator contact', async ({
+    test('2025 opens its record page, with the regulator contact', async ({
       page,
       complianceRecordPage
     }) => {
       await page.goto(cdpObligationsUrl(account, 2025), { timeout: 60_000 })
 
-      await complianceRecordPage.expectLoadedFor(2025, account)
-      await complianceRecordPage.expectProcessedOutsideService(2025, account)
-      await complianceRecordPage.expectRegulatorContact()
+      await complianceRecordPage.expectLoadedFor(2025)
+      await complianceRecordPage.expectNotSubmittedInService(2025, account)
+      await complianceRecordPage.expectNothingToManage(2025)
+      await complianceRecordPage.expectRegulatorContact(
+        PREVIOUS_YEAR_CONTACT_EMAIL
+      )
       expect(new URL(page.url()).pathname).toContain(
         '/obligations/compliance-record'
       )
+    })
+
+    test('choosing 2025 on Choose a year opens its record page', async ({
+      page,
+      chooseYearPage,
+      complianceRecordPage
+    }) => {
+      await chooseYearPage.goto(account)
+      await chooseYearPage.expectLoaded()
+      await chooseYearPage.selectYear(2025)
+      await chooseYearPage.clickContinue()
+
+      await complianceRecordPage.expectLoadedFor(2025)
+      expect(new URL(page.url()).pathname).toContain(
+        '/obligations/compliance-record'
+      )
+    })
+
+    test.describe('in Welsh', () => {
+      // The language is kept in the saved sign-in session, which later tests
+      // reuse, so English is switched back afterwards. A failed request is
+      // tried again, as leaving Welsh behind would fail unrelated tests.
+      test.afterEach(async ({ page }) => {
+        const url = new URL(
+          getComplianceRecordUrl(account).toString(),
+          getWasteObligationsFrontendBaseUrl()
+        )
+        url.searchParams.set('lang', 'en')
+
+        await expect(async () => {
+          const response = await page.request.get(url.toString(), {
+            timeout: 15_000
+          })
+          expect(await response.text()).toContain(
+            'Your 2025 recycling obligations'
+          )
+        }).toPass({ timeout: 45_000 })
+      })
+
+      test('2025 record page is in Welsh when Welsh is chosen', async ({
+        page,
+        complianceRecordPage
+      }) => {
+        await page.goto(cdpObligationsUrl(account, 2025), { timeout: 60_000 })
+        await complianceRecordPage.chooseWelsh()
+
+        await complianceRecordPage.expectLoadedInWelsh(
+          2025,
+          account,
+          PREVIOUS_YEAR_CONTACT_EMAIL
+        )
+      })
     })
 
     test('a year beyond next year opens the current year', async ({

@@ -1,10 +1,14 @@
 import { expect } from '@playwright/test'
 import { BasePage } from './base-page.js'
 
-// The CDP page shown for 2025 and earlier: there are no obligations to manage
-// and the certificate or statement of compliance was processed outside the
-// service. Its heading is found by role within the main content, and its text
-// is asserted with toHaveText so a failure shows the text received.
+// The CDP page shown for 2025 and earlier: the previous year page for 2025,
+// with no certificate or statement of compliance to view, as none was submitted
+// in this service. Its heading is found by role within the main content, and
+// its text is asserted with toContainText so a failure shows the text received.
+
+const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+const WELSH_DOCUMENT = { dp: 'tystysgrif', cso: 'datganiad' }
 export class ComplianceRecordPage extends BasePage {
   constructor(page) {
     super(page)
@@ -12,33 +16,77 @@ export class ComplianceRecordPage extends BasePage {
 
     this.main = main
     this.heading = main.getByRole('heading', { level: 1 })
-    this.prnsCard = main.getByRole('heading', { level: 2 })
-    this.regulatorEmailLink = main.getByRole('link', { name: /@/ })
+    this.csocLink = main.getByRole('link', { name: /of compliance/i })
+    this.table = main.getByRole('table')
+    this.acceptOrRejectControl = main
+      .getByRole('link', { name: /accept|reject/i })
+      .or(main.getByRole('button', { name: /accept|reject/i }))
   }
 
-  async expectLoadedFor(year, account) {
+  // Only that the page is there: what it says is checked by the methods below.
+  async expectLoadedFor(year) {
+    await expect(this.heading).toHaveText(`Your ${year} recycling obligations`)
+  }
+
+  async expectNotSubmittedInService(year, account) {
     const document = account === 'cso' ? 'statement' : 'certificate'
 
-    await expect(this.heading).toHaveText(
-      new RegExp(`^your ${document} of compliance record for ${year}$`, 'i')
-    )
-  }
-
-  async expectProcessedOutsideService(year, account) {
-    const documents = account === 'cso' ? 'statements' : 'certificates'
-
     await expect(this.main).toContainText(
-      `We cannot show ${documents} of compliance for ${year}, because they were processed outside the service.`
+      `You cannot view your ${year} ${document} of compliance because it was not submitted in the Report packaging data service.`
     )
+    await expect(this.csocLink).toHaveCount(0)
   }
 
-  async expectRegulatorContact() {
-    await expect(this.regulatorEmailLink).toBeVisible()
+  // The page only reports on the year: nothing on it to manage.
+  async expectNothingToManage(year) {
+    await expect(this.main).toContainText(
+      `You cannot manage your ${year} recycling obligations because the deadline has passed. You can:`
+    )
+    await expect(this.table).toHaveCount(0)
+    await expect(this.acceptOrRejectControl).toHaveCount(0)
+    await expect(this.main).not.toContainText(/awaiting acceptance/i)
+  }
+
+  async chooseWelsh() {
+    await this.page.getByRole('link', { name: 'Cymraeg' }).first().click()
+  }
+
+  async expectLoadedInWelsh(year, account, email) {
+    await expect(this.heading).toHaveText(
+      `Eich rhwymedigaethau ailgylchu ar gyfer ${year}`
+    )
+    for (const text of [
+      `Allwch chi ddim rheoli’ch rhwymedigaethau ar gyfer ${year} am fod y dyddiad cau wedi mynd heibio. Gallwch chi:`,
+      'weld eich PRNs a’ch PERNs',
+      `lawrlwytho rhestr o’ch PRNs a’ch PERNs ar gyfer ${year} (CSV)`,
+      `Allwch chi ddim gweld eich ${WELSH_DOCUMENT[account]} cydymffurfio ar gyfer ${year} am na chafodd ei chyflwyno yn y gwasanaeth Rhoi gwybod am ddata pecynwaith.`,
+      new RegExp(
+        `Anfonwch neges ebost at\\s+${escapeRegExp(email)}\\s+os oes arnoch chi angen help\\.`
+      )
+    ]) {
+      await expect(this.main).toContainText(text)
+    }
+    await this.expectRegulatorLink(email)
+  }
+
+  // The contact line names the organisation's own regulator and links to it.
+  async expectRegulatorContact(email) {
+    await expect(this.main).toContainText(
+      new RegExp(`Contact\\s+${escapeRegExp(email)}\\s+if you need help\\.`)
+    )
+    await this.expectRegulatorLink(email)
+  }
+
+  async expectRegulatorLink(email) {
+    await expect(this.main.getByRole('link', { name: email })).toHaveAttribute(
+      'href',
+      `mailto:${email}`
+    )
   }
 
   downloadLink(year) {
     return this.main.getByRole('link', {
-      name: `Download a list of your PRNs and PERNs for ${year} (CSV)`
+      name: `download a list of your ${year} PRNs and PERNs (CSV)`
     })
   }
 
