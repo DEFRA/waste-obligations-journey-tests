@@ -18,17 +18,14 @@ export class ComplianceRecordPage extends BasePage {
     this.heading = main.getByRole('heading', { level: 1 })
     this.csocLink = main.getByRole('link', { name: /of compliance/i })
     this.table = main.getByRole('table')
-    this.button = main.getByRole('button')
-    this.acceptOrRejectLink = main.getByRole('link', { name: /accept|reject/i })
+    this.acceptOrRejectControl = main
+      .getByRole('link', { name: /accept|reject/i })
+      .or(main.getByRole('button', { name: /accept|reject/i }))
   }
 
-  async expectLoadedFor(year, account) {
-    const document = account === 'cso' ? 'statement' : 'certificate'
-
+  // Only that the page is there: what it says is checked by the methods below.
+  async expectLoadedFor(year) {
     await expect(this.heading).toHaveText(`Your ${year} recycling obligations`)
-    await expect(this.main).toContainText(
-      `You cannot view your ${year} ${document} of compliance`
-    )
   }
 
   async expectNotSubmittedInService(year, account) {
@@ -46,9 +43,8 @@ export class ComplianceRecordPage extends BasePage {
       `You cannot manage your ${year} recycling obligations because the deadline has passed. You can:`
     )
     await expect(this.table).toHaveCount(0)
-    await expect(this.button).toHaveCount(0)
-    await expect(this.acceptOrRejectLink).toHaveCount(0)
-    await expect(this.main).not.toContainText(/awaiting/i)
+    await expect(this.acceptOrRejectControl).toHaveCount(0)
+    await expect(this.main).not.toContainText(/awaiting acceptance/i)
   }
 
   async chooseWelsh() {

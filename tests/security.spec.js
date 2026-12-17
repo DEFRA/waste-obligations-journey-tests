@@ -335,10 +335,7 @@ test.describe('Security scan — Manage obligations and PRNs', () => {
               page,
               getObligationsUrl(account, COMPLIANCE_RECORD_YEAR)
             )
-            await complianceRecordPage.expectLoadedFor(
-              COMPLIANCE_RECORD_YEAR,
-              account
-            )
+            await complianceRecordPage.expectLoadedFor(COMPLIANCE_RECORD_YEAR)
             const href = await complianceRecordPage
               .downloadLink(COMPLIANCE_RECORD_YEAR)
               .getAttribute('href')

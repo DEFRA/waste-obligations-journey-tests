@@ -53,7 +53,7 @@ for (const { account, label, authFile } of ACCOUNTS) {
     }) => {
       await page.goto(cdpObligationsUrl(account, 2025), { timeout: 60_000 })
 
-      await complianceRecordPage.expectLoadedFor(2025, account)
+      await complianceRecordPage.expectLoadedFor(2025)
       await complianceRecordPage.expectNotSubmittedInService(2025, account)
       await complianceRecordPage.expectNothingToManage(2025)
       await complianceRecordPage.expectRegulatorContact(
@@ -74,7 +74,7 @@ for (const { account, label, authFile } of ACCOUNTS) {
       await chooseYearPage.selectYear(2025)
       await chooseYearPage.clickContinue()
 
-      await complianceRecordPage.expectLoadedFor(2025, account)
+      await complianceRecordPage.expectLoadedFor(2025)
       expect(new URL(page.url()).pathname).toContain(
         '/obligations/compliance-record'
       )
@@ -82,14 +82,23 @@ for (const { account, label, authFile } of ACCOUNTS) {
 
     test.describe('in Welsh', () => {
       // The language is kept in the saved sign-in session, which later tests
-      // reuse, so English is switched back afterwards.
+      // reuse, so English is switched back afterwards. A failed request is
+      // tried again, as leaving Welsh behind would fail unrelated tests.
       test.afterEach(async ({ page }) => {
         const url = new URL(
           getComplianceRecordUrl(account).toString(),
           getWasteObligationsFrontendBaseUrl()
         )
         url.searchParams.set('lang', 'en')
-        await page.goto(url.toString(), { timeout: 60_000 })
+
+        await expect(async () => {
+          const response = await page.request.get(url.toString(), {
+            timeout: 15_000
+          })
+          expect(await response.text()).toContain(
+            'Your 2025 recycling obligations'
+          )
+        }).toPass({ timeout: 45_000 })
       })
 
       test('2025 record page is in Welsh when Welsh is chosen', async ({

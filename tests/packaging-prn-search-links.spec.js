@@ -302,7 +302,7 @@ for (const { account, label, authFile } of ACCOUNTS) {
         await chooseYearPage.expectLoaded()
         await chooseYearPage.selectYear(2025)
         await chooseYearPage.clickContinue()
-        await complianceRecordPage.expectLoadedFor(2025, account)
+        await complianceRecordPage.expectLoadedFor(2025)
       })
 
       const searchUrl = await readSearchLink(page, recordLink)

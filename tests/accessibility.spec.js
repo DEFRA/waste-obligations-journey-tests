@@ -627,10 +627,7 @@ test.describe('Accessibility testing — Choose a year and Manage obligations', 
             getObligationsUrl(account, COMPLIANCE_RECORD_YEAR).href,
             { timeout: 60_000 }
           )
-          await complianceRecordPage.expectLoadedFor(
-            COMPLIANCE_RECORD_YEAR,
-            account
-          )
+          await complianceRecordPage.expectLoadedFor(COMPLIANCE_RECORD_YEAR)
           await analyseAccessibility(page, `${account}-compliance-record`)
         })
 

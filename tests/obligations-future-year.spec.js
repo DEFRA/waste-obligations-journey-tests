@@ -189,7 +189,7 @@ for (const { account, label, authFile } of ACCOUNTS) {
       complianceRecordPage
     }) => {
       await page.goto(cdpUrl(account, 2025), { timeout: 60_000 })
-      await complianceRecordPage.expectLoadedFor(2025, account)
+      await complianceRecordPage.expectLoadedFor(2025)
 
       const link = complianceRecordPage.downloadLink(2025)
       await expect(link).toBeVisible()
