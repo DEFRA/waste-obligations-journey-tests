@@ -86,7 +86,11 @@ for (const { account, label, authFile } of ACCOUNTS) {
       await page.goto(cdpObligationsUrl(account, 2025), { timeout: 60_000 })
       await complianceRecordPage.chooseWelsh()
 
-      await complianceRecordPage.expectLoadedInWelsh(2025, account)
+      await complianceRecordPage.expectLoadedInWelsh(
+        2025,
+        account,
+        PREVIOUS_YEAR_CONTACT_EMAIL
+      )
     })
 
     test('a year beyond next year opens the current year', async ({

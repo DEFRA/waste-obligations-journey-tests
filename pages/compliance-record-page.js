@@ -55,7 +55,7 @@ export class ComplianceRecordPage extends BasePage {
     await this.page.getByRole('link', { name: 'Cymraeg' }).first().click()
   }
 
-  async expectLoadedInWelsh(year, account) {
+  async expectLoadedInWelsh(year, account, email) {
     await expect(this.heading).toHaveText(
       `Eich rhwymedigaethau ailgylchu ar gyfer ${year}`
     )
@@ -64,11 +64,13 @@ export class ComplianceRecordPage extends BasePage {
       'weld eich PRNs a’ch PERNs',
       `lawrlwytho rhestr o’ch PRNs a’ch PERNs ar gyfer ${year} (CSV)`,
       `Allwch chi ddim gweld eich ${WELSH_DOCUMENT[account]} cydymffurfio ar gyfer ${year} am na chafodd ei chyflwyno yn y gwasanaeth Rhoi gwybod am ddata pecynwaith.`,
-      'Anfonwch neges ebost at',
-      'os oes arnoch chi angen help.'
+      new RegExp(
+        `Anfonwch neges ebost at\\s+${escapeRegExp(email)}\\s+os oes arnoch chi angen help\\.`
+      )
     ]) {
       await expect(this.main).toContainText(text)
     }
+    await this.expectRegulatorLink(email)
   }
 
   // The contact line names the organisation's own regulator and links to it.
@@ -76,6 +78,10 @@ export class ComplianceRecordPage extends BasePage {
     await expect(this.main).toContainText(
       new RegExp(`Contact\\s+${escapeRegExp(email)}\\s+if you need help\\.`)
     )
+    await this.expectRegulatorLink(email)
+  }
+
+  async expectRegulatorLink(email) {
     await expect(this.main.getByRole('link', { name: email })).toHaveAttribute(
       'href',
       `mailto:${email}`
