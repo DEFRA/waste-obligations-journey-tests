@@ -6,6 +6,7 @@ import {
   skipUnlessEnabled,
   FEATURE_MANAGE_OBLIGATIONS
 } from '../utils/environment-features.js'
+import { PREVIOUS_YEAR_CONTACT_EMAIL } from '../data/csoc.data.js'
 import {
   getObligationsUrl,
   getWasteObligationsFrontendBaseUrl,
@@ -54,7 +55,25 @@ for (const { account, label, authFile } of ACCOUNTS) {
       await complianceRecordPage.expectLoadedFor(2025, account)
       await complianceRecordPage.expectNotSubmittedInService(2025, account)
       await complianceRecordPage.expectNothingToManage(2025)
-      await complianceRecordPage.expectRegulatorContact()
+      await complianceRecordPage.expectRegulatorContact(
+        PREVIOUS_YEAR_CONTACT_EMAIL
+      )
+      expect(new URL(page.url()).pathname).toContain(
+        '/obligations/compliance-record'
+      )
+    })
+
+    test('choosing 2025 on Choose a year opens its record page', async ({
+      page,
+      chooseYearPage,
+      complianceRecordPage
+    }) => {
+      await chooseYearPage.goto(account)
+      await chooseYearPage.expectLoaded()
+      await chooseYearPage.selectYear(2025)
+      await chooseYearPage.clickContinue()
+
+      await complianceRecordPage.expectLoadedFor(2025, account)
       expect(new URL(page.url()).pathname).toContain(
         '/obligations/compliance-record'
       )

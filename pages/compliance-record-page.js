@@ -6,6 +6,8 @@ import { BasePage } from './base-page.js'
 // in this service. Its heading is found by role within the main content, and
 // its text is asserted with toContainText so a failure shows the text received.
 
+const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
 const WELSH_DOCUMENT = { dp: 'tystysgrif', cso: 'datganiad' }
 export class ComplianceRecordPage extends BasePage {
   constructor(page) {
@@ -14,7 +16,6 @@ export class ComplianceRecordPage extends BasePage {
 
     this.main = main
     this.heading = main.getByRole('heading', { level: 1 })
-    this.regulatorEmailLink = main.getByRole('link', { name: /@/ })
     this.csocLink = main.getByRole('link', { name: /of compliance/i })
     this.table = main.getByRole('table')
     this.button = main.getByRole('button')
@@ -70,8 +71,15 @@ export class ComplianceRecordPage extends BasePage {
     }
   }
 
-  async expectRegulatorContact() {
-    await expect(this.regulatorEmailLink).toBeVisible()
+  // The contact line names the organisation's own regulator and links to it.
+  async expectRegulatorContact(email) {
+    await expect(this.main).toContainText(
+      new RegExp(`Contact\\s+${escapeRegExp(email)}\\s+if you need help\\.`)
+    )
+    await expect(this.main.getByRole('link', { name: email })).toHaveAttribute(
+      'href',
+      `mailto:${email}`
+    )
   }
 
   downloadLink(year) {
