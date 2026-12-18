@@ -269,6 +269,10 @@ test.describe('Producer PRNs list sort and filter controls (DP)', () => {
 
     await test.step('scan the list after clear all', async () => {
       await prnsListPage.clickClearAll()
+      await expect(
+        prnsListPage.sortSelect.locator('option:checked')
+      ).toHaveText('Date issued (newest first)')
+      await expect(prnsListPage.materialSelect).toHaveValue('')
 
       await analyseAccessibility(page, 'prns-list-after-clear-all')
     })
