@@ -4,6 +4,12 @@ import { openAuthenticatedProducerPrnsList } from '../utils/prns-list-navigation
 import { logJourney } from '../utils/journey-log.js'
 import { getJourneyYear } from '../utils/journey-year.js'
 import {
+  analyseAccessibility,
+  assertNoAccessibilityIssues,
+  generateAccessibilityReports,
+  initialiseAccessibilityChecking
+} from './accessibility-checking.js'
+import {
   MATERIAL_FILTER_LABELS,
   materialSortText,
   noteMaterialTexts
@@ -186,6 +192,7 @@ test.describe('Producer PRNs list sort and filter controls (DP)', () => {
     await test.step('clear all resets sort and material filter, restoring the original list', async () => {
       await prnsListPage.clickClearAll()
 
+      await expect(prnsListPage.clearAllLink).toBeFocused()
       await expect(
         prnsListPage.sortSelect.locator('option:checked')
       ).toHaveText('Date issued (newest first)')
@@ -240,6 +247,38 @@ test.describe('Producer PRNs list sort and filter controls (DP)', () => {
     await expect(prnsListPage.materialSelect).toHaveValue('Aluminium')
     expect(new URL(page.url()).searchParams.get('material')).toBe('Aluminium')
     await expect(prnsListPage.materialSelect).toBeFocused()
+  })
+
+  test('the list has no accessibility issues with a sort and filter applied, or after clear all', async ({
+    page,
+    prnsListPage
+  }) => {
+    skipUnlessPrnsConfigured()
+
+    await openAuthenticatedProducerPrnsList({ page, prnsListPage }, YEAR)
+    await initialiseAccessibilityChecking()
+
+    await test.step('scan the list sorted and filtered', async () => {
+      await prnsListPage.selectSort('Tonnage: (heaviest first)')
+      await expect(prnsListPage.sortSelect).toHaveValue('TonnageDescending')
+      await prnsListPage.selectMaterial('Aluminium')
+      await expect(prnsListPage.materialSelect).toHaveValue('Aluminium')
+
+      await analyseAccessibility(page, 'prns-list-sorted-and-filtered')
+    })
+
+    await test.step('scan the list after clear all', async () => {
+      await prnsListPage.clickClearAll()
+      await expect(
+        prnsListPage.sortSelect.locator('option:checked')
+      ).toHaveText('Date issued (newest first)')
+      await expect(prnsListPage.materialSelect).toHaveValue('')
+
+      await analyseAccessibility(page, 'prns-list-after-clear-all')
+    })
+
+    generateAccessibilityReports('prns-list-sort-filter')
+    assertNoAccessibilityIssues()
   })
 
   // Changing a select disables the other one for the duration of the reload
