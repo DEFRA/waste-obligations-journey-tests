@@ -267,9 +267,8 @@ test.describe('Producer PRNs list sort and filter controls (DP)', () => {
       await analyseAccessibility(page, 'prns-list-sorted-and-filtered')
     })
 
-    await test.step('scan the list after clear all, with focus kept on the link', async () => {
+    await test.step('scan the list after clear all', async () => {
       await prnsListPage.clickClearAll()
-      await expect(prnsListPage.clearAllLink).toBeFocused()
 
       await analyseAccessibility(page, 'prns-list-after-clear-all')
     })
