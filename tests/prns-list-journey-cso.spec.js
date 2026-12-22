@@ -179,7 +179,7 @@ test.describe('Compliance scheme PRNs list (CSO)', () => {
           (url) =>
             url.pathname.endsWith(
               `/cso/${getOrgId('cso')}/prns/${expectedPrn.id}`
-            ) && url.searchParams.get('year') === String(YEAR)
+            ) && !url.searchParams.has('year')
         )
         await prnPage.expectLoadedForAwaitingPrn(expectedPrn)
       })

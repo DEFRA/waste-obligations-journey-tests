@@ -127,9 +127,7 @@ for (const { account, label, authFile } of ACCOUNTS) {
       })
 
       await obligationsPage.expectLoadedForYear(currentYear)
-      expect(new URL(page.url()).searchParams.get('year')).toBe(
-        String(currentYear)
-      )
+      expect(new URL(page.url()).searchParams.has('year')).toBe(false)
     })
 
     test('next year is offered only in December and January', async ({

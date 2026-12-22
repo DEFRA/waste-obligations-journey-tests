@@ -249,7 +249,7 @@ export class ObligationsPage extends BasePage {
     const link = this.page.getByRole('link', { name: linkName, exact: true })
     await expect(link).toBeVisible()
     await Promise.all([
-      this.page.waitForURL(/\/obligations\/[a-z]+\?/, {
+      this.page.waitForURL(/\/obligations\/[a-z]+(\?|$)/, {
         waitUntil: 'domcontentloaded'
       }),
       link.click()
