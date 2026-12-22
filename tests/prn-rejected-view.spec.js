@@ -50,8 +50,7 @@ for (const { account, label, storageState, prnType } of PRN_ACCOUNTS) {
         await prnPage.acceptOrRejectMore(year)
         await expect(page).toHaveURL(
           (url) =>
-            url.pathname.endsWith('/prns') &&
-            url.searchParams.get('year') === String(year)
+            url.pathname.endsWith('/prns') && !url.searchParams.has('year')
         )
         await prnsListPage.expectLoaded()
       })

@@ -31,19 +31,27 @@ export async function selectAndWaitForNavigation(
   ])
 }
 
-export async function clickAndWaitForNavigation(page, link) {
-  const targetUrl = new URL(
-    await link.getAttribute('href'),
-    page.url()
-  ).toString()
+// The service keeps the year and language in the session and removes them from
+// the address, so a link that carries them lands on the same address without them.
+function withoutYearAndLanguage(url) {
+  const address = new URL(url)
+  address.searchParams.delete('year')
+  address.searchParams.delete('lang')
+  return address.toString()
+}
 
-  if (targetUrl === new URL(page.url()).toString()) {
+export async function clickAndWaitForNavigation(page, link) {
+  const targetUrl = withoutYearAndLanguage(
+    new URL(await link.getAttribute('href'), page.url())
+  )
+
+  if (targetUrl === withoutYearAndLanguage(page.url())) {
     await link.click()
     return
   }
 
   await Promise.all([
-    page.waitForURL((url) => url.toString() === targetUrl, {
+    page.waitForURL((url) => withoutYearAndLanguage(url) === targetUrl, {
       waitUntil: 'load'
     }),
     link.click()
