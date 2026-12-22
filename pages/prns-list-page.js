@@ -2,7 +2,6 @@ import { expect } from '@playwright/test'
 import { BasePage } from './base-page.js'
 import { noteMaterialText } from '../utils/prn-material.js'
 import { ensureProxySessionForWebKit } from '../utils/proxy-session.js'
-import { spokenNumber } from '../utils/spoken-number.js'
 
 export async function selectAndWaitForNavigation(
   page,
@@ -90,11 +89,7 @@ export class PrnsListPage extends BasePage {
         rows.map((row) => {
           const cells = row.querySelectorAll('td')
           return {
-            number:
-              (
-                cells[0]?.querySelector('a [aria-hidden="true"]') ??
-                cells[0]?.querySelector('a')
-              )?.textContent?.trim() || '',
+            number: cells[0]?.querySelector('a')?.textContent?.trim() || '',
             material: cells[1]?.textContent?.trim() || '',
             issuedAt: cells[2]?.textContent?.trim() || '',
             tonnage: cells[5]?.textContent?.trim() || ''
@@ -162,10 +157,7 @@ export class PrnsListPage extends BasePage {
           const cells = row.querySelectorAll('td')
           return {
             number:
-              (
-                cells[0]?.querySelector('a [aria-hidden="true"]') ??
-                cells[0]?.querySelector('a')
-              )?.textContent?.trim() || '(missing)',
+              cells[0]?.querySelector('a')?.textContent?.trim() || '(missing)',
             material: cells[1]?.textContent?.trim() || '(missing)',
             tonnage: cells[5]?.textContent?.trim() || '(missing)'
           }
@@ -175,7 +167,7 @@ export class PrnsListPage extends BasePage {
 
   async expectPrnVisible(prn) {
     const numberLink = this.page.getByRole('link', {
-      name: spokenNumber(prn.number),
+      name: prn.number,
       exact: true
     })
     const row = this.page.getByRole('row').filter({ has: numberLink })
@@ -194,15 +186,13 @@ export class PrnsListPage extends BasePage {
 
   async expectPrnSelectable(prn) {
     const numberLink = this.page.getByRole('link', {
-      name: spokenNumber(prn.number),
+      name: prn.number,
       exact: true
     })
     const row = this.page.getByRole('row').filter({ has: numberLink })
     // The label is visually-hidden "Select <number>" plus the number link.
     await expect(
-      row.getByRole('checkbox', {
-        name: `Select ${spokenNumber(prn.number)}`
-      })
+      row.getByRole('checkbox', { name: `Select ${prn.number}` })
     ).toBeVisible()
   }
 
@@ -220,10 +210,7 @@ export class PrnsListPage extends BasePage {
             const text = (cell) =>
               cell?.textContent?.replace(/\s+/g, ' ').trim() || ''
             return {
-              number: text(
-                cells[0]?.querySelector('a [aria-hidden="true"]') ??
-                  cells[0]?.querySelector('a')
-              ),
+              number: text(cells[0]?.querySelector('a')),
               material: text(cells[1]),
               issuedAt: text(cells[2]),
               issuer: text(cells[4]),
@@ -260,7 +247,7 @@ export class PrnsListPage extends BasePage {
 
   async selectPrn(number) {
     const checkbox = this.page.getByRole('checkbox', {
-      name: `Select ${spokenNumber(number)}`
+      name: `Select ${number}`
     })
 
     // Already ticked: checking it changes nothing, so nothing is saved.
@@ -277,13 +264,7 @@ export class PrnsListPage extends BasePage {
       .locator('table.app-prns-table tbody tr')
       .filter({ has: this.page.locator('input[type="checkbox"]:checked') })
       .evaluateAll((rows) =>
-        rows.map(
-          (row) =>
-            (
-              row.querySelector('td a [aria-hidden="true"]') ??
-              row.querySelector('td a')
-            )?.textContent?.trim() || ''
-        )
+        rows.map((row) => row.querySelector('td a')?.textContent?.trim() || '')
       )
   }
 
@@ -314,9 +295,7 @@ export class PrnsListPage extends BasePage {
       await rejectAnalytics.click()
     }
 
-    await this.page
-      .getByRole('link', { name: spokenNumber(prn.number), exact: true })
-      .click()
+    await this.page.getByRole('link', { name: prn.number, exact: true }).click()
   }
 
   // Accept selected PRNs and PERNs pressed with nothing ticked.

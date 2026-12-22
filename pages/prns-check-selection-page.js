@@ -59,11 +59,7 @@ export class PrnsCheckSelectionPage extends BasePage {
           rows: rows.slice(0, -1).map((row) => {
             const cells = row.querySelectorAll('td')
             return {
-              number:
-                text(
-                  cells[0]?.querySelector('a [aria-hidden="true"]') ??
-                    cells[0]?.querySelector('a')
-                ) || '',
+              number: text(cells[0]?.querySelector('a')) || '',
               issuedAt: text(cells[1]) || '',
               issuer: text(cells[2]) || '',
               tonnage: text(cells[3]) || ''
@@ -77,9 +73,7 @@ export class PrnsCheckSelectionPage extends BasePage {
   }
 
   async openPrn(number) {
-    await this.page
-      .getByRole('link', { name: spokenNumber(number), exact: true })
-      .click()
+    await this.page.getByRole('link', { name: number, exact: true }).click()
   }
 
   // The visible "Remove from selection" text is followed by the PRN number in
