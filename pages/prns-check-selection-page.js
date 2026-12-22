@@ -1,5 +1,6 @@
 import { expect } from '@playwright/test'
 import { BasePage } from './base-page.js'
+import { spokenNumber } from '../utils/spoken-number.js'
 
 // "Check your selection before accepting" (MO-470): reached from "Accept
 // selected PRNs and PERNs" on the list. One table per material, a Total row
@@ -58,7 +59,11 @@ export class PrnsCheckSelectionPage extends BasePage {
           rows: rows.slice(0, -1).map((row) => {
             const cells = row.querySelectorAll('td')
             return {
-              number: text(cells[0]?.querySelector('a')) || '',
+              number:
+                text(
+                  cells[0]?.querySelector('a [aria-hidden="true"]') ??
+                    cells[0]?.querySelector('a')
+                ) || '',
               issuedAt: text(cells[1]) || '',
               issuer: text(cells[2]) || '',
               tonnage: text(cells[3]) || ''
@@ -72,14 +77,16 @@ export class PrnsCheckSelectionPage extends BasePage {
   }
 
   async openPrn(number) {
-    await this.page.getByRole('link', { name: number, exact: true }).click()
+    await this.page
+      .getByRole('link', { name: spokenNumber(number), exact: true })
+      .click()
   }
 
   // The visible "Remove from selection" text is followed by the PRN number in
   // visually hidden text, so each button's accessible name is unique.
   removeButton(number) {
     return this.page.getByRole('button', {
-      name: `Remove from selection ${number}`,
+      name: `Remove from selection ${spokenNumber(number)}`,
       exact: true
     })
   }
@@ -100,7 +107,7 @@ export class PrnsCheckSelectionPage extends BasePage {
       .getByRole('button', { name: /^Remove from selection / })
       .evaluateAll((buttons) =>
         buttons.map((button) =>
-          button.textContent
+          (button.querySelector('[aria-hidden="true"]') ?? button).textContent
             .replace(/\s+/g, ' ')
             .trim()
             .replace(/^Remove from selection /, '')

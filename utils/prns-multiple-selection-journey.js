@@ -26,6 +26,7 @@ import {
   generateAccessibilityReports,
   initialiseAccessibilityChecking
 } from '../tests/accessibility-checking.js'
+import { spokenNumber } from './spoken-number.js'
 
 // Standard PRNs can only be multi-selected in the current compliance year.
 const YEAR = getComplianceYear()
@@ -176,7 +177,10 @@ export function defineMultipleSelectionJourneys({
         await prnsCheckSelectionPage.removePrn(removed.number)
 
         await expect(
-          page.getByRole('link', { name: removed.number, exact: true })
+          page.getByRole('link', {
+            name: spokenNumber(removed.number),
+            exact: true
+          })
         ).toHaveCount(0)
       })
 
