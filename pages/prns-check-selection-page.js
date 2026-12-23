@@ -1,5 +1,6 @@
 import { expect } from '@playwright/test'
 import { BasePage } from './base-page.js'
+import { spokenNumber } from '../utils/spoken-number.js'
 
 // "Check your selection before accepting" (MO-470): reached from "Accept
 // selected PRNs and PERNs" on the list. One table per material, a Total row
@@ -79,7 +80,7 @@ export class PrnsCheckSelectionPage extends BasePage {
   // visually hidden text, so each button's accessible name is unique.
   removeButton(number) {
     return this.page.getByRole('button', {
-      name: `Remove from selection ${number}`,
+      name: `Remove from selection ${spokenNumber(number)}`,
       exact: true
     })
   }
@@ -100,7 +101,7 @@ export class PrnsCheckSelectionPage extends BasePage {
       .getByRole('button', { name: /^Remove from selection / })
       .evaluateAll((buttons) =>
         buttons.map((button) =>
-          button.textContent
+          (button.querySelector('[aria-hidden="true"]') ?? button).textContent
             .replace(/\s+/g, ' ')
             .trim()
             .replace(/^Remove from selection /, '')
