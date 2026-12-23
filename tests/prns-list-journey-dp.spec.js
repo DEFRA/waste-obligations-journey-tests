@@ -198,7 +198,7 @@ test.describe('Producer PRNs list (DP)', () => {
           (url) =>
             url.pathname.endsWith(
               `/producer/${getOrgId('dp')}/prns/${expectedPrn.id}`
-            ) && url.searchParams.get('year') === String(YEAR)
+            ) && !url.searchParams.has('year')
         )
         await prnPage.expectLoadedForAwaitingPrn(expectedPrn)
       })

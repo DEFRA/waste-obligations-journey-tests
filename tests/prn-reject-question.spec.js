@@ -77,7 +77,7 @@ for (const { account, label, storageState, prnType } of PRN_ACCOUNTS) {
         await expect(page).toHaveURL(
           (url) =>
             url.pathname.endsWith(`/prns/${prn.id}`) &&
-            url.searchParams.get('year') === String(prn.obligationYear) &&
+            !url.searchParams.has('year') &&
             !url.searchParams.has('confirmed')
         )
         await prnPage.expectLoadedForAwaitingPrn(prn)
@@ -118,7 +118,7 @@ for (const { account, label, storageState, prnType } of PRN_ACCOUNTS) {
         await expect(page).toHaveURL(
           (url) =>
             url.pathname.endsWith(`/prns/${prn.id}`) &&
-            url.searchParams.get('year') === String(prn.obligationYear) &&
+            !url.searchParams.has('year') &&
             url.searchParams.get('confirmed') === '1'
         )
         await prnConfirmRejectPage.expectRejectionConfirmation(prn)
