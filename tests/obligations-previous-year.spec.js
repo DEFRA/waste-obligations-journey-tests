@@ -4,7 +4,6 @@ import { test, expect } from '../fixtures/pages.fixture.js'
 import {
   skipUnlessFeatureFlagEnabled,
   skipUnlessEnabled,
-  skipUnlessCsocEnabled,
   FEATURE_MANAGE_OBLIGATIONS
 } from '../utils/environment-features.js'
 import {
@@ -58,7 +57,6 @@ for (const { account, label, authFile } of ACCOUNTS) {
 
     test.beforeEach(() => {
       skipUnlessFeatureFlagEnabled(FEATURE_MANAGE_OBLIGATIONS)
-      skipUnlessCsocEnabled()
       skipUnlessEnabled(
         !usesPackagingEntryPoint(),
         'The previous year page is reached from the CDP Choose a year page'
@@ -158,7 +156,6 @@ for (const { account, label, authFile } of ACCOUNTS) {
 
     test.beforeEach(() => {
       skipUnlessFeatureFlagEnabled(FEATURE_MANAGE_OBLIGATIONS)
-      skipUnlessCsocEnabled()
       skipUnlessEnabled(
         !usesPackagingEntryPoint(),
         'The previous year page is reached from the CDP Choose a year page'

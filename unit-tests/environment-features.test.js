@@ -43,18 +43,18 @@ test('readBooleanEnv treats missing and blank values as unset', () => {
 
 test('isFeatureFlagEnabled is true only for an explicit true value', () => {
   assert.equal(
-    isFeatureFlagEnabled('FEATURE_CSOC_ENABLED', {
-      FEATURE_CSOC_ENABLED: 'true'
+    isFeatureFlagEnabled('FEATURE_ANALYTICS', {
+      FEATURE_ANALYTICS: 'true'
     }),
     true
   )
   assert.equal(
-    isFeatureFlagEnabled('FEATURE_CSOC_ENABLED', {
-      FEATURE_CSOC_ENABLED: 'false'
+    isFeatureFlagEnabled('FEATURE_ANALYTICS', {
+      FEATURE_ANALYTICS: 'false'
     }),
     false
   )
-  assert.equal(isFeatureFlagEnabled('FEATURE_CSOC_ENABLED', {}), false)
+  assert.equal(isFeatureFlagEnabled('FEATURE_ANALYTICS', {}), false)
 })
 
 test('readBooleanEnv parses explicit true and false values', () => {

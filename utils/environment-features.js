@@ -9,7 +9,6 @@ export const PAGE_NOT_FOUND_HEADING =
   /page not found|heb ddod o hyd i['’]r dudalen/i
 
 export const FEATURE_SHOW_PRNS = 'FEATURE_SHOW_PRNS'
-export const FEATURE_CSOC_ENABLED = 'FEATURE_CSOC_ENABLED'
 export const FEATURE_SHOW_MULTI_YEAR_OBLIGATIONS =
   'FEATURE_SHOW_MULTI_YEAR_OBLIGATIONS'
 export const FEATURE_ANALYTICS = 'FEATURE_ANALYTICS'
@@ -83,10 +82,6 @@ export function expectSeededOnLocal(value, description, env = process.env) {
       `The local journey fixture must contain ${description}.`
     ).toBeDefined()
   }
-}
-
-export function skipUnlessCsocEnabled() {
-  skipUnlessFeatureFlagEnabled(FEATURE_CSOC_ENABLED)
 }
 
 export function skipUnlessAnalyticsEnabled() {

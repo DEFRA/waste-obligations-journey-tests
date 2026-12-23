@@ -25,7 +25,6 @@ import {
 import {
   FEATURE_MANAGE_OBLIGATIONS,
   isFeatureFlagEnabled,
-  skipUnlessCsocEnabled,
   skipUnlessPrnsConfigured,
   usesMultiYearObligations
 } from '../utils/environment-features.js'
@@ -77,8 +76,6 @@ const walkCsocJourney = ({ account, prefix, page, request, pages }) => {
     const orgId = getOrgId(account)
     const year = new Date().getFullYear()
     let submittedDeclaration
-
-    skipUnlessCsocEnabled()
 
     await test.step(`${prefix} > Landing page`, async () => {
       await landingPage.goto(account)
