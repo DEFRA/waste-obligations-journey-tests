@@ -334,7 +334,6 @@ runs:
         JOURNEY_USER: Developer
         JOURNEY_PASSWORD: developer-pwd
         FEATURE_SHOW_PRNS: 'true'
-        FEATURE_CSOC_ENABLED: 'true'
         FEATURE_SHOW_MULTI_YEAR_OBLIGATIONS: 'false'
         FEATURE_SHOW_PRNS_ON_CDP: 'true'
         FEATURE_MANAGE_OBLIGATIONS: 'true'
@@ -377,7 +376,6 @@ runs:
         JOURNEY_USER: Developer
         JOURNEY_PASSWORD: developer-pwd
         FEATURE_SHOW_PRNS: 'true'
-        FEATURE_CSOC_ENABLED: 'true'
         FEATURE_SHOW_MULTI_YEAR_OBLIGATIONS: 'false'
         FEATURE_SHOW_PRNS_ON_CDP: 'true'
         FEATURE_MANAGE_OBLIGATIONS: 'true'
@@ -405,7 +403,6 @@ runs:
         JOURNEY_USER: Developer
         JOURNEY_PASSWORD: developer-pwd
         FEATURE_SHOW_PRNS: 'true'
-        FEATURE_CSOC_ENABLED: 'true'
         FEATURE_SHOW_MULTI_YEAR_OBLIGATIONS: 'false'
         FEATURE_SHOW_PRNS_ON_CDP: 'true'
         FEATURE_MANAGE_OBLIGATIONS: 'true'

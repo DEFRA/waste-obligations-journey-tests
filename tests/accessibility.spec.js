@@ -20,7 +20,6 @@ import {
 import {
   expectSeededOnLocal,
   FEATURE_MANAGE_OBLIGATIONS,
-  skipUnlessCsocEnabled,
   skipUnlessFeatureFlagEnabled,
   skipUnlessPrnsConfigured
 } from '../utils/environment-features.js'
@@ -66,7 +65,6 @@ async function startCsocJourney({
   obligationsPage,
   csocAboutPage
 }) {
-  skipUnlessCsocEnabled()
   await landingPage.goto(account)
   if (usesPackagingEntryPoint()) {
     await landingPage.expectLoaded()
