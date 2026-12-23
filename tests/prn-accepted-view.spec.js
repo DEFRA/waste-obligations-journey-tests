@@ -1,8 +1,5 @@
 import { test, expect } from '../fixtures/pages.fixture.js'
-import {
-  expectSeededOnLocal,
-  skipUnlessPrnsConfigured
-} from '../utils/environment-features.js'
+import { expectSeededOnLocal } from '../utils/environment-features.js'
 import { getOrgId, listAcceptedPrns } from '../utils/waste-obligations-api.js'
 import { noteType, PRN_ACCOUNTS } from '../utils/prn-selection.js'
 
@@ -23,8 +20,6 @@ for (const { account, label, storageState, prnType } of PRN_ACCOUNTS) {
       prnPage,
       prnsListPage
     }) => {
-      skipUnlessPrnsConfigured()
-
       const prn = await test.step(`read an accepted ${prnType}`, async () => {
         const prns = await listAcceptedPrns(request, getOrgId(account))
         return prns.find((candidate) => noteType(candidate) === prnType)

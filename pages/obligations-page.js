@@ -205,10 +205,9 @@ export class ObligationsPage extends BasePage {
     const link = this.acceptRejectPrnsLink.first()
     await expect(link).toBeVisible()
     const href = await link.getAttribute('href')
-    expect(
-      href,
-      'FEATURE_SHOW_PRNS_ON_CDP is enabled but the Azure link still points at Packaging PRNs'
-    ).toMatch(/\/prns(\?|$)/)
+    expect(href, 'The Azure link still points at Packaging PRNs').toMatch(
+      /\/prns(\?|$)/
+    )
     expect(href).not.toContain('view-awaiting-acceptance-alt')
     await ensureProxySessionForWebKit(
       this.page,

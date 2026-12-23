@@ -110,14 +110,10 @@ private backend access.
   assert a certificate. In Packaging mode, configure
   `WASTE_OBLIGATIONS_FRONTEND_BASE_URL` with the public CDP frontend/proxy URL
   and routing prefix for the PRNs, cookie banner and GA destinations. Packaging
-  follows `FEATURE_SHOW_PRNS_ON_CDP` for the Azure-to-CDP PRNs link
-  (`FeatureManagement__ShowPrnsOnCdp` on Packaging). `FEATURE_SHOW_PRNS` on
-  Waste Obligations frontend enables the CDP PRNs pages. Enable both together
-  to connect the apps and show PRNs. Currently both are `false` on every
-  deployed environment while the feature is in development, so Portal PRNs
-  journeys skip. When `FEATURE_SHOW_PRNS_ON_CDP` is on, a missing Azure CDP
-  PRNs href fails; when it is false the scenario opens the CDP PRNs URL
-  directly. Do not claim to test Azure year selection in direct-entry mode.
+  always links to the CDP PRNs list from the Azure obligations page; a missing
+  Azure CDP PRNs href fails. The PRNs and obligations pages are always on in
+  the Waste Obligations frontend, so Portal PRNs journeys run on every
+  environment. Do not claim to test Azure year selection in direct-entry mode.
   Cookie banner and GA tests always hit the CDP frontend, including in
   Packaging/Portal runs.
 - Keep helpers focused on one action or assertion. Compose login, year selection,
@@ -138,13 +134,10 @@ private backend access.
 Feature configuration is part of making a journey executable. Identify which
 service owns each flag and where it must be configured:
 
-| Example flag                          | Owner                      | Configuration to consider                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| ------------------------------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `FEATURE_SHOW_PRNS`                   | Waste Obligations frontend | Enables the CDP PRNs routes. Explicit `false` skips PRNs; otherwise a missing PRNs page fails. Currently `false` on every deployed environment while the feature is in development. Enabled in CI Compose and the CI runner so PR checks still exercise the PRNs routes.                                                                                                                                                                                                                                                                                                           |
-| `FEATURE_SHOW_PRNS_ON_CDP`            | Azure Packaging frontend   | Maps to `FeatureManagement__ShowPrnsOnCdp`. Connects Packaging to the Waste Obligations PRNs pages. Enable together with `FEATURE_SHOW_PRNS` to show PRNs across both apps. Explicit `false` omits that Azure link and opens CDP PRNs directly; otherwise a Packaging-only PRNs href fails. Currently `false` on every deployed environment.                                                                                                                                                                                                                                       |
-| `FEATURE_MANAGE_OBLIGATIONS`          | Waste Obligations frontend | Recorded on the Portal runner to match frontend config. Does not skip CSOC or certificate journeys. At the waste-obligations entry point the DP PRNs-list journey starts on the CDP obligations page when `true`, and opens the list directly otherwise. Also serves the material calculation pages that the obligations table links to (`obligations-material-calculation.spec.js`, scanned in the accessibility profile); they are skipped when the flag is false or at the Packaging entry point. Enabled in CI Compose and the CI runner so PR checks cover the click-through. |
-| `FEATURE_SHOW_MULTI_YEAR_OBLIGATIONS` | Azure Packaging frontend   | Maps to `FeatureManagement__ShowMultiYearObligations`. Chooses the Azure year-selection path vs the single-year obligations link. A missing tile for the configured path fails.                                                                                                                                                                                                                                                                                                                                                                                                    |
-| `FEATURE_ANALYTICS`                   | Waste Obligations frontend | True when `GOOGLE_TAG_MANAGER_KEY` or `GOOGLE_ANALYTICS_MEASUREMENT_ID` is set on the frontend. Enabled in CI Compose, the CI runner, and Dev/Test Portal config. Explicit `false` skips cookie/GA journeys; otherwise a missing banner fails.                                                                                                                                                                                                                                                                                                                                     |
+| Example flag                          | Owner                      | Configuration to consider                                                                                                                                                                                                                      |
+| ------------------------------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `FEATURE_SHOW_MULTI_YEAR_OBLIGATIONS` | Azure Packaging frontend   | Maps to `FeatureManagement__ShowMultiYearObligations`. Chooses the Azure year-selection path vs the single-year obligations link. A missing tile for the configured path fails.                                                                |
+| `FEATURE_ANALYTICS`                   | Waste Obligations frontend | True when `GOOGLE_TAG_MANAGER_KEY` or `GOOGLE_ANALYTICS_MEASUREMENT_ID` is set on the frontend. Enabled in CI Compose, the CI runner, and Dev/Test Portal config. Explicit `false` skips cookie/GA journeys; otherwise a missing banner fails. |
 
 A test-runner environment variable does not automatically configure a target
 service. Check the service's actual configuration names and behavior. Document
@@ -276,14 +269,9 @@ default, credential, endpoint or dependency in a participating service:
    and service-owned `compose/journey-tests.compose.yml` fragments. Update where
    the target process receives the value, including required action inputs and
    secret injection. Update `.env.example` for runner/local settings. For Portal
-   runner flags such as `FEATURE_SHOW_PRNS` (Waste Obligations frontend),
-   `FEATURE_SHOW_PRNS_ON_CDP` (Packaging `FeatureManagement__ShowPrnsOnCdp`),
-   and `FEATURE_ANALYTICS`, also keep
+   runner flags such as `FEATURE_ANALYTICS`, also keep
    `cdp-app-config` `services/waste-obligations-journey-tests` env files aligned
-   with the owning service. Enable `FEATURE_SHOW_PRNS` and
-   `FEATURE_SHOW_PRNS_ON_CDP` together to connect the apps and show PRNs.
-   Currently both are `false` on every deployed environment while the feature
-   is in development.
+   with the owning service.
 3. Check WireMock contracts, Floci initialisers and
    `ci/generate-waste-organisations-mappings.mjs` for changed dependencies or scenario data.
    Keep dependency contracts with the consuming service.

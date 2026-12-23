@@ -1,8 +1,5 @@
 import { test, expect } from '../fixtures/pages.fixture.js'
-import {
-  expectSeededOnLocal,
-  skipUnlessPrnsConfigured
-} from '../utils/environment-features.js'
+import { expectSeededOnLocal } from '../utils/environment-features.js'
 import {
   getOrgId,
   listAwaitingPrns,
@@ -42,8 +39,6 @@ for (const { account, label, storageState, prnType } of PRN_ACCOUNTS) {
       prnPage,
       prnConfirmRejectPage
     }) => {
-      skipUnlessPrnsConfigured()
-
       const prn = await test.step(`read an awaiting ${prnType}`, async () => {
         const prns = await listAwaitingPrns(request, getOrgId(account))
         // Not the note the reject journey rejects, which may run alongside.
@@ -95,7 +90,6 @@ for (const { account, label, storageState, prnType } of PRN_ACCOUNTS) {
       prnPage,
       prnConfirmRejectPage
     }) => {
-      skipUnlessPrnsConfigured()
       test.skip(
         !seedsOwnPrns(),
         'Rejecting changes PRN data, so it runs only where the run seeds and removes its own notes.'

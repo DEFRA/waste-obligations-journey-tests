@@ -1,11 +1,7 @@
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { test, expect } from '../fixtures/pages.fixture.js'
-import {
-  skipUnlessFeatureFlagEnabled,
-  skipUnlessEnabled,
-  FEATURE_MANAGE_OBLIGATIONS
-} from '../utils/environment-features.js'
+import { skipUnlessEnabled } from '../utils/environment-features.js'
 import {
   getObligationsUrl,
   getWasteObligationsFrontendBaseUrl,
@@ -54,7 +50,6 @@ const ENGLISH_DECEMBER_WASTE = (year) => ({
 // Next year is offered only in December and January, on the CDP page itself,
 // and has nothing calculated until its packaging data is in.
 async function skipUnlessNextYearHasNoData(request, account) {
-  skipUnlessFeatureFlagEnabled(FEATURE_MANAGE_OBLIGATIONS)
   skipUnlessEnabled(
     !usesPackagingEntryPoint(),
     'The future year is opened on the CDP obligations page directly'
@@ -177,7 +172,6 @@ for (const { account, label, authFile } of ACCOUNTS) {
     test.use({ storageState: path.join(AUTH_DIR, authFile) })
 
     test.beforeEach(() => {
-      skipUnlessFeatureFlagEnabled(FEATURE_MANAGE_OBLIGATIONS)
       skipUnlessEnabled(
         !usesPackagingEntryPoint(),
         'The download is checked on the CDP compliance record directly'

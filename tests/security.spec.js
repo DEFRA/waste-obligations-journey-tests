@@ -23,9 +23,7 @@ import {
   usesPackagingEntryPoint
 } from '../utils/journey-entry-point.js'
 import {
-  FEATURE_MANAGE_OBLIGATIONS,
   isFeatureFlagEnabled,
-  skipUnlessPrnsConfigured,
   usesMultiYearObligations
 } from '../utils/environment-features.js'
 import {
@@ -304,57 +302,48 @@ test.describe('Security scan — Manage obligations and PRNs', () => {
         test.setTimeout(600_000)
         const year = getComplianceYear()
 
-        if (isFeatureFlagEnabled(FEATURE_MANAGE_OBLIGATIONS)) {
-          await test.step(`${label} > Choose a year and its error`, async () => {
-            await openCdpPage(page, getObligationsChooseYearUrl(account))
-            await chooseYearPage.expectLoaded()
-            await chooseYearPage.continueWithoutChoosing()
-            await chooseYearPage.expectSelectYearError()
-          })
+        await test.step(`${label} > Choose a year and its error`, async () => {
+          await openCdpPage(page, getObligationsChooseYearUrl(account))
+          await chooseYearPage.expectLoaded()
+          await chooseYearPage.continueWithoutChoosing()
+          await chooseYearPage.expectSelectYearError()
+        })
 
-          await test.step(`${label} > Manage your ${year} recycling obligations`, async () => {
-            await chooseYearPage.selectYear(year)
-            await chooseYearPage.clickContinue()
-            await obligationsPage.expectLoadedForYear(year)
-            await expect(page).toHaveURL(APP_HOST)
-          })
+        await test.step(`${label} > Manage your ${year} recycling obligations`, async () => {
+          await chooseYearPage.selectYear(year)
+          await chooseYearPage.clickContinue()
+          await obligationsPage.expectLoadedForYear(year)
+          await expect(page).toHaveURL(APP_HOST)
+        })
 
-          await test.step(`${label} > Aluminium calculation page`, async () => {
-            await openCdpPage(
-              page,
-              getObligationMaterialUrl(account, 'aluminium', year)
-            )
-            await materialCalculationPage.expectLoadedFor(year, 'aluminium')
-          })
-
-          await test.step(`${label} > ${COMPLIANCE_RECORD_YEAR} compliance record and its download`, async () => {
-            await openCdpPage(
-              page,
-              getObligationsUrl(account, COMPLIANCE_RECORD_YEAR)
-            )
-            await complianceRecordPage.expectLoadedFor(COMPLIANCE_RECORD_YEAR)
-            const href = await complianceRecordPage
-              .downloadLink(COMPLIANCE_RECORD_YEAR)
-              .getAttribute('href')
-            const response = await page.request.get(
-              new URL(href, page.url()).href
-            )
-            expect(response.status()).toBe(200)
-            expect(
-              await complianceRecordPage.findDownloadProblems(
-                response,
-                COMPLIANCE_RECORD_YEAR
-              )
-            ).toEqual([])
-          })
-        } else {
-          await reportSkippedSteps(
-            'Choose a year, Manage obligations, a material calculation and the compliance record',
-            'FEATURE_MANAGE_OBLIGATIONS is false for this environment'
+        await test.step(`${label} > Aluminium calculation page`, async () => {
+          await openCdpPage(
+            page,
+            getObligationMaterialUrl(account, 'aluminium', year)
           )
-        }
+          await materialCalculationPage.expectLoadedFor(year, 'aluminium')
+        })
 
-        skipUnlessPrnsConfigured()
+        await test.step(`${label} > ${COMPLIANCE_RECORD_YEAR} compliance record and its download`, async () => {
+          await openCdpPage(
+            page,
+            getObligationsUrl(account, COMPLIANCE_RECORD_YEAR)
+          )
+          await complianceRecordPage.expectLoadedFor(COMPLIANCE_RECORD_YEAR)
+          const href = await complianceRecordPage
+            .downloadLink(COMPLIANCE_RECORD_YEAR)
+            .getAttribute('href')
+          const response = await page.request.get(
+            new URL(href, page.url()).href
+          )
+          expect(response.status()).toBe(200)
+          expect(
+            await complianceRecordPage.findDownloadProblems(
+              response,
+              COMPLIANCE_RECORD_YEAR
+            )
+          ).toEqual([])
+        })
 
         await test.step(`${label} > PRNs list, sorted, filtered and cleared`, async () => {
           await prnsListPage.goto(getPrnsListUrl(account, year).href)

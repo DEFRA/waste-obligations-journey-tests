@@ -1,5 +1,4 @@
 import { test, expect } from '../fixtures/pages.fixture.js'
-import { skipUnlessPrnsConfigured } from '../utils/environment-features.js'
 import { openAuthenticatedProducerPrnsList } from '../utils/prns-list-navigation.js'
 import { logJourney } from '../utils/journey-log.js'
 import { getJourneyYear } from '../utils/journey-year.js'
@@ -91,8 +90,6 @@ function verifyOrWarn(description, { sufficient, verify }) {
 
 test.describe('Producer PRNs list sort and filter controls (DP)', () => {
   test('sort and filter the PRNs list', async ({ page, prnsListPage }) => {
-    skipUnlessPrnsConfigured()
-
     await openAuthenticatedProducerPrnsList({ page, prnsListPage }, YEAR)
 
     let baselineRows
@@ -219,8 +216,6 @@ test.describe('Producer PRNs list sort and filter controls (DP)', () => {
     page,
     prnsListPage
   }) => {
-    skipUnlessPrnsConfigured()
-
     await openAuthenticatedProducerPrnsList({ page, prnsListPage }, YEAR)
 
     await prnsListPage.sortSelect.focus()
@@ -237,8 +232,6 @@ test.describe('Producer PRNs list sort and filter controls (DP)', () => {
     page,
     prnsListPage
   }) => {
-    skipUnlessPrnsConfigured()
-
     await openAuthenticatedProducerPrnsList({ page, prnsListPage }, YEAR)
 
     await prnsListPage.materialSelect.focus()
@@ -253,8 +246,6 @@ test.describe('Producer PRNs list sort and filter controls (DP)', () => {
     page,
     prnsListPage
   }) => {
-    skipUnlessPrnsConfigured()
-
     await openAuthenticatedProducerPrnsList({ page, prnsListPage }, YEAR)
     await initialiseAccessibilityChecking()
 
@@ -300,8 +291,6 @@ test.describe('Producer PRNs list sort and filter controls (DP)', () => {
     page,
     prnsListPage
   }) => {
-    skipUnlessPrnsConfigured()
-
     await openAuthenticatedProducerPrnsList({ page, prnsListPage }, YEAR)
 
     await page.evaluate(() => {
@@ -333,8 +322,6 @@ test.describe('Producer PRNs list sort and filter controls (DP)', () => {
     page,
     prnsListPage
   }) => {
-    skipUnlessPrnsConfigured()
-
     await openAuthenticatedProducerPrnsList({ page, prnsListPage }, YEAR)
 
     await page.evaluate(() => {

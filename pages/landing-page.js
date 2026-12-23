@@ -2,8 +2,7 @@ import { expect } from '@playwright/test'
 import { BasePage } from './base-page.js'
 import {
   FEATURE_SHOW_MULTI_YEAR_OBLIGATIONS,
-  isFeatureFlagEnabled,
-  usesShowPrnsOnCdp
+  isFeatureFlagEnabled
 } from '../utils/environment-features.js'
 import {
   getJourneyStartPath,
@@ -67,13 +66,11 @@ export class LandingPage extends BasePage {
     await this.manageRecyclingObligationsLink.click()
   }
 
-  // With PRNs on CDP the tile opens the EPR Next Gen Choose a year page for the
-  // organisation or scheme; otherwise the Packaging one.
+  // The tile opens the EPR Next Gen Choose a year page for the organisation or
+  // scheme.
   async expectChooseYearOpened() {
     await expect(this.page).toHaveURL(
-      usesShowPrnsOnCdp()
-        ? /\/(producer|cso)\/[0-9a-f-]{36}\/obligations\/choose-year(\?|$)/
-        : /\/report-data\/choose-your-recycling-obligations-year(\?|$)/
+      /\/(producer|cso)\/[0-9a-f-]{36}\/obligations\/choose-year(\?|$)/
     )
   }
 

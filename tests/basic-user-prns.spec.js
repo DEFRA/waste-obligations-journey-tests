@@ -1,9 +1,6 @@
 import { test, expect } from '../fixtures/pages.fixture.js'
 import {
-  FEATURE_MANAGE_OBLIGATIONS,
   skipUnlessEnabled,
-  skipUnlessFeatureFlagEnabled,
-  skipUnlessPrnsConfigured,
   expectSeededOnLocal
 } from '../utils/environment-features.js'
 import {
@@ -55,8 +52,6 @@ test.use({ storageState: { cookies: [], origins: [] } })
 for (const { account, label, emailVar, passwordVar } of BASIC_ACCOUNTS) {
   test.describe(`Basic user accepts and rejects PRNs and PERNs - ${label}`, () => {
     test.beforeEach(() => {
-      skipUnlessPrnsConfigured()
-      skipUnlessFeatureFlagEnabled(FEATURE_MANAGE_OBLIGATIONS)
       // The CDP entry point opens the certificate page, which basic users cannot see.
       skipUnlessEnabled(
         usesPackagingEntryPoint(),
