@@ -23,10 +23,6 @@ import {
   usesPackagingEntryPoint
 } from '../utils/journey-entry-point.js'
 import {
-  isFeatureFlagEnabled,
-  usesMultiYearObligations
-} from '../utils/environment-features.js'
-import {
   findAwaitingNoteOfType,
   findStandardSelectablePrn,
   PRN_ACCOUNTS
@@ -84,10 +80,7 @@ const walkCsocJourney = ({ account, prefix, page, request, pages }) => {
       }
     })
 
-    let usedYearSelection = false
-    if (usesMultiYearObligations()) {
-      usedYearSelection = true
-
+    if (usesPackagingEntryPoint()) {
       await test.step(`${prefix} > Choose a year`, async () => {
         await landingPage.goToChooseYear()
         await chooseYearPage.expectLoaded()
@@ -100,10 +93,6 @@ const walkCsocJourney = ({ account, prefix, page, request, pages }) => {
     await test.step(`${prefix} > Obligations page`, async () => {
       // eslint-disable-next-line playwright/no-conditional-in-test -- entry point: Packaging sign-in or direct CDP route differently
       if (usesPackagingEntryPoint()) {
-        // eslint-disable-next-line playwright/no-conditional-in-test -- year selection may already have opened the obligations page
-        if (!usedYearSelection) {
-          await landingPage.goToObligations()
-        }
         await obligationsPage.expectLoaded()
       } else {
         await csocAboutPage.expectLoaded()
