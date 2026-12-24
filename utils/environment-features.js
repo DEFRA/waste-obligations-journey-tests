@@ -8,12 +8,9 @@ export const ANALYTICS_ACCEPT_BUTTON_NAME =
 export const PAGE_NOT_FOUND_HEADING =
   /page not found|heb ddod o hyd i['’]r dudalen/i
 
-export const FEATURE_SHOW_PRNS = 'FEATURE_SHOW_PRNS'
 export const FEATURE_SHOW_MULTI_YEAR_OBLIGATIONS =
   'FEATURE_SHOW_MULTI_YEAR_OBLIGATIONS'
 export const FEATURE_ANALYTICS = 'FEATURE_ANALYTICS'
-export const FEATURE_SHOW_PRNS_ON_CDP = 'FEATURE_SHOW_PRNS_ON_CDP'
-export const FEATURE_MANAGE_OBLIGATIONS = 'FEATURE_MANAGE_OBLIGATIONS'
 
 export function skipUnlessEnabled(enabled, reason) {
   test.skip(!enabled, reason)
@@ -36,39 +33,6 @@ export function skipUnlessFeatureFlagEnabled(name) {
   if (readBooleanEnv(name) === false) {
     skipUnlessEnabled(false, `${name} is false for this environment`)
   }
-}
-
-export function resolvePrnsAvailability({ configured, pageShown }) {
-  if (configured === false) {
-    return {
-      action: 'skip',
-      reason: 'FEATURE_SHOW_PRNS is false for this environment'
-    }
-  }
-
-  if (pageShown) {
-    return { action: 'run' }
-  }
-
-  return {
-    action: 'fail',
-    reason: 'FEATURE_SHOW_PRNS is enabled but the PRNs page was not found'
-  }
-}
-
-function applyPrnsAvailability({ configured, pageShown }) {
-  const result = resolvePrnsAvailability({ configured, pageShown })
-  if (result.action === 'fail') {
-    throw new Error(result.reason)
-  }
-
-  if (result.action === 'skip') {
-    skipUnlessEnabled(false, result.reason)
-  }
-}
-
-export function skipUnlessPrnsConfigured() {
-  skipUnlessFeatureFlagEnabled(FEATURE_SHOW_PRNS)
 }
 
 // Local and the shared Docker action seed the notes a journey needs, so a
@@ -96,13 +60,7 @@ export const PRNS_LIST_HEADING = /accept or reject prns and perns/i
 
 // The CDP hop from Packaging can arrive already signed in (the session carries across), so the PRNs list
 // heading counts as a valid landing state alongside the sign-in form and the sign-in link.
-export async function skipUnlessPrnsSignInOffered(page) {
-  const configured = readBooleanEnv(FEATURE_SHOW_PRNS)
-  if (configured === false) {
-    applyPrnsAvailability({ configured, pageShown: false })
-    return
-  }
-
+export async function expectPrnsSignInOffered(page) {
   const notFound = pageNotFoundHeading(page)
   const email = page.getByLabel(/email/i)
   const signIn = page.getByRole('link', { name: /^sign in$/i })
@@ -119,49 +77,22 @@ export async function skipUnlessPrnsSignInOffered(page) {
     await email.or(notFound).waitFor({ state: 'visible', timeout: 15_000 })
   }
 
-  applyPrnsAvailability({
-    configured,
-    pageShown: !(await notFound.isVisible())
-  })
+  await expect(notFound, 'The PRNs page was not found').toBeHidden()
 }
 
-export async function skipUnlessPrnsEnabled(prnsListPage) {
-  const configured = readBooleanEnv(FEATURE_SHOW_PRNS)
-  if (configured === false) {
-    applyPrnsAvailability({ configured, pageShown: false })
-    return
-  }
-
+export async function expectPrnsListShown(prnsListPage) {
   const notFound = pageNotFoundHeading(prnsListPage.page)
 
   await prnsListPage.heading
     .or(notFound)
     .waitFor({ state: 'visible', timeout: 15_000 })
-  applyPrnsAvailability({
-    configured,
-    pageShown: !(await notFound.isVisible())
-  })
+  await expect(notFound, 'The PRNs page was not found').toBeHidden()
 }
 
 export function usesMultiYearObligations() {
   return (
     usesPackagingEntryPoint() &&
     isFeatureFlagEnabled(FEATURE_SHOW_MULTI_YEAR_OBLIGATIONS)
-  )
-}
-
-export function usesShowPrnsOnCdp() {
-  return (
-    usesPackagingEntryPoint() && isFeatureFlagEnabled(FEATURE_SHOW_PRNS_ON_CDP)
-  )
-}
-
-// The waste-obligations entry point can reach the PRNs list through the CDP
-// obligations page, which the frontend serves only with FEATURE_MANAGE_OBLIGATIONS.
-export function usesCdpObligations() {
-  return (
-    !usesPackagingEntryPoint() &&
-    isFeatureFlagEnabled(FEATURE_MANAGE_OBLIGATIONS)
   )
 }
 

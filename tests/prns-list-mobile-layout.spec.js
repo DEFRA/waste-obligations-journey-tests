@@ -1,5 +1,4 @@
 import { test, expect } from '../fixtures/pages.fixture.js'
-import { skipUnlessPrnsConfigured } from '../utils/environment-features.js'
 import {
   openAuthenticatedCsoPrnsList,
   openAuthenticatedProducerPrnsList
@@ -67,7 +66,6 @@ for (const { label, openList, storageState } of ACCOUNTS) {
       page,
       prnsListPage
     }) => {
-      skipUnlessPrnsConfigured()
       await page.setViewportSize(MOBILE)
 
       await openList({ page, prnsListPage }, YEAR)
@@ -99,7 +97,6 @@ for (const { label, openList, storageState } of ACCOUNTS) {
       page,
       prnsListPage
     }) => {
-      skipUnlessPrnsConfigured()
       await page.setViewportSize(DESKTOP)
 
       await openList({ page, prnsListPage }, YEAR)

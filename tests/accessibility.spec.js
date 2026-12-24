@@ -17,12 +17,7 @@ import {
   getWasteObligationsFrontendBaseUrl,
   usesPackagingEntryPoint
 } from '../utils/journey-entry-point.js'
-import {
-  expectSeededOnLocal,
-  FEATURE_MANAGE_OBLIGATIONS,
-  skipUnlessFeatureFlagEnabled,
-  skipUnlessPrnsConfigured
-} from '../utils/environment-features.js'
+import { expectSeededOnLocal } from '../utils/environment-features.js'
 import {
   findAwaitingNoteOfType,
   findStandardSelectablePrn,
@@ -98,7 +93,6 @@ async function openCsocView({
 // Opens an already-accepted PRN or PERN, selected by type as in
 // prn-accepted-view.spec.js. Nothing is accepted here.
 async function openAcceptedPrn({ account, prnType, page, request, prnPage }) {
-  skipUnlessPrnsConfigured()
   const prns = await listAcceptedPrns(request, getOrgId(account))
   const prn = prns.find((candidate) => noteType(candidate) === prnType)
   expectSeededOnLocal(prn, `an accepted ${prnType}`)
@@ -286,7 +280,6 @@ test.describe('Accessibility testing — Accepted PRN view', () => {
 
 // Opens an already-rejected PRN or PERN. Nothing is rejected here.
 async function openRejectedPrn({ account, prnType, request, prnPage }) {
-  skipUnlessPrnsConfigured()
   const prns = await listRejectedPrns(request, getOrgId(account))
   const prn = prns.find(
     (candidate) =>
@@ -343,7 +336,6 @@ async function openRejectQuestion({
   prnPage,
   prnConfirmRejectPage
 }) {
-  skipUnlessPrnsConfigured()
   const prns = await listAwaitingPrns(request, getOrgId(account))
   // Not the note the reject journey rejects, which may run alongside.
   const prn = prns.find(
@@ -434,7 +426,6 @@ async function openCheckSelection({
   prnsListPage,
   prnsCheckSelectionPage
 }) {
-  skipUnlessPrnsConfigured()
   const year = getComplianceYear()
   const prns = findStandardSelectablePrnsByMaterial(
     await listAwaitingPrns(request, getOrgId(account)),
@@ -511,7 +502,6 @@ test.describe('Accessibility testing — Check selection before accepting', () =
 // The CDP obligations pages are scanned on the CDP frontend directly, with
 // Manage obligations on.
 function skipUnlessCdpObligations() {
-  skipUnlessFeatureFlagEnabled(FEATURE_MANAGE_OBLIGATIONS)
   test.skip(
     usesPackagingEntryPoint(),
     'The CDP obligations pages are scanned on the CDP frontend directly'
@@ -675,8 +665,6 @@ test.describe('Accessibility testing — PRNs list', () => {
       })
 
       test('scan the PRNs list', async ({ page, prnsListPage }) => {
-        skipUnlessPrnsConfigured()
-
         await test.step(`${label} > PRNs list`, async () => {
           await OPEN_PRNS_LIST[account](
             { page, prnsListPage },
@@ -697,7 +685,6 @@ test.describe('Accessibility testing — PRNs list', () => {
         prnsListPage,
         prnsCheckSelectionPage
       }) => {
-        skipUnlessPrnsConfigured()
         const year = getComplianceYear()
         const prn = findStandardSelectablePrn(
           await listAwaitingPrns(request, getOrgId(account))
@@ -768,7 +755,6 @@ test.describe('Accessibility testing — Awaiting PRN and accept question', () =
         prnPage,
         prnConfirmAcceptPage
       }) => {
-        skipUnlessPrnsConfigured()
         const prn = await findAwaitingNote({ account, prnType, request })
         expectSeededOnLocal(prn, `a standard ${prnType} awaiting acceptance`)
         test.skip(
@@ -826,7 +812,6 @@ test.describe('Accessibility testing — Choose a year to accept', () => {
         prnPage,
         prnChooseYearPage
       }) => {
-        skipUnlessPrnsConfigured()
         const now = getJourneyNow()
         const prn = (await listAwaitingPrns(request, getOrgId(account))).find(
           (candidate) =>
@@ -889,7 +874,6 @@ test.describe('Accessibility testing — Accepted and rejected confirmations (ch
         prnPage,
         prnConfirmRejectPage
       }) => {
-        skipUnlessPrnsConfigured()
         test.skip(
           !seedsOwnPrns(),
           'Accepting and rejecting change PRN data, so they run only where the run seeds and removes its own notes.'

@@ -1,9 +1,6 @@
 import { test, expect } from '../fixtures/pages.fixture.js'
 import { removeRejectedPrns, seedRejectedPrns } from '../utils/awaiting-prns.js'
-import {
-  expectSeededOnLocal,
-  skipUnlessPrnsConfigured
-} from '../utils/environment-features.js'
+import { expectSeededOnLocal } from '../utils/environment-features.js'
 import { getOrgId, listRejectedPrns } from '../utils/waste-obligations-api.js'
 import { noteType, PRN_ACCOUNTS } from '../utils/prn-selection.js'
 
@@ -28,8 +25,6 @@ for (const { account, label, storageState, prnType } of PRN_ACCOUNTS) {
       prnPage,
       prnsListPage
     }) => {
-      skipUnlessPrnsConfigured()
-
       const prn = await test.step(`read a rejected ${prnType}`, async () => {
         const prns = await listRejectedPrns(request, getOrgId(account))
         return prns.find(

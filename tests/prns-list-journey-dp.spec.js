@@ -13,12 +13,9 @@ import {
 import { logJourney } from '../utils/journey-log.js'
 import { reportSkippedSteps } from '../utils/skipped-steps.js'
 import {
-  skipUnlessPrnsConfigured,
-  skipUnlessPrnsEnabled,
-  skipUnlessPrnsSignInOffered,
-  usesCdpObligations,
-  usesMultiYearObligations,
-  usesShowPrnsOnCdp
+  expectPrnsListShown,
+  expectPrnsSignInOffered,
+  usesMultiYearObligations
 } from '../utils/environment-features.js'
 import { getOrgId, listAwaitingPrns } from '../utils/waste-obligations-api.js'
 
@@ -46,8 +43,6 @@ test.describe('Producer PRNs list (DP)', () => {
     prnsListPage,
     prnPage
   }) => {
-    skipUnlessPrnsConfigured()
-
     // ENVIRONMENT identifies the target, independently of the browser entry point.
     // The shared Docker action sets local; deployed targets default to tst.
     const requirePrnData = process.env.ENVIRONMENT === 'local'
@@ -82,21 +77,20 @@ test.describe('Producer PRNs list (DP)', () => {
     }
 
     const packaging = usesPackagingEntryPoint()
-    const cdpObligations = usesCdpObligations()
     const prnsUrl = getProducerPrnsUrl(YEAR)
 
     await test.step('open the entry point', async () => {
-      let entryUrl = prnsUrl.toString()
+      let entryUrl
       if (packaging) {
         entryUrl = getJourneyStartPath('dp', YEAR)
-      } else if (cdpObligations) {
+      } else {
         entryUrl = getObligationsUrl('dp', YEAR).toString()
       }
       await page.goto(entryUrl, { timeout: 60_000 })
     })
 
     if (!packaging) {
-      await skipUnlessPrnsSignInOffered(page)
+      await expectPrnsSignInOffered(page)
     }
 
     await test.step('sign in as the producer', async () => {
@@ -133,20 +127,11 @@ test.describe('Producer PRNs list (DP)', () => {
         })
       }
 
-      if (usesShowPrnsOnCdp()) {
-        await test.step(`open the CDP PRNs list from Azure obligations for ${YEAR}`, async () => {
-          await obligationsPage.openWasteObligationsPrns()
-        })
-      } else {
-        await reportSkippedSteps(
-          'Azure CDP PRNs link',
-          'FEATURE_SHOW_PRNS_ON_CDP is false for this environment; entered the PRNs page directly for ' +
-            YEAR
-        )
-        await prnsListPage.goto(prnsUrl.toString())
-      }
+      await test.step(`open the CDP PRNs list from Azure obligations for ${YEAR}`, async () => {
+        await obligationsPage.openWasteObligationsPrns()
+      })
 
-      await skipUnlessPrnsSignInOffered(page)
+      await expectPrnsSignInOffered(page)
       await submitB2CCredentialsIfNeeded(
         page,
         requireEnv('EPR_USER_EMAIL'),
@@ -158,21 +143,13 @@ test.describe('Producer PRNs list (DP)', () => {
         'unavailable at the waste-obligations entry point'
       )
 
-      if (cdpObligations) {
-        await test.step(`open the PRNs list from the CDP obligations page for ${YEAR}`, async () => {
-          await obligationsPage.expectLoadedForYear(YEAR)
-          await obligationsPage.openCdpPrnsList()
-        })
-      } else {
-        await reportSkippedSteps(
-          'CDP obligations page',
-          'FEATURE_MANAGE_OBLIGATIONS is not true for this environment; entered the PRNs page directly for ' +
-            YEAR
-        )
-      }
+      await test.step(`open the PRNs list from the CDP obligations page for ${YEAR}`, async () => {
+        await obligationsPage.expectLoadedForYear(YEAR)
+        await obligationsPage.openCdpPrnsList()
+      })
     }
 
-    await skipUnlessPrnsEnabled(prnsListPage)
+    await expectPrnsListShown(prnsListPage)
 
     await test.step('check the CDP PRNs page loads', async () => {
       await prnsListPage.expectLoaded()

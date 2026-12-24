@@ -1,9 +1,6 @@
 import { test, expect } from '../fixtures/pages.fixture.js'
 import { removeExpiredPrns, seedExpiredPrns } from '../utils/awaiting-prns.js'
-import {
-  expectSeededOnLocal,
-  skipUnlessPrnsConfigured
-} from '../utils/environment-features.js'
+import { expectSeededOnLocal } from '../utils/environment-features.js'
 import { getPrnUrl } from '../utils/journey-entry-point.js'
 import { getOrgId, listAwaitingPrns } from '../utils/waste-obligations-api.js'
 import {
@@ -31,8 +28,6 @@ for (const { account, label, storageState, prnType } of PRN_ACCOUNTS) {
       request,
       prnPage
     }) => {
-      skipUnlessPrnsConfigured()
-
       const prn = await test.step(`read an expired ${prnType}`, async () => {
         const prns = await listAwaitingPrns(request, getOrgId(account))
         return prns.find(

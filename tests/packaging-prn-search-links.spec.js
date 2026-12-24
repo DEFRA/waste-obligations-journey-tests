@@ -5,8 +5,6 @@ import {
   isFeatureFlagEnabled,
   skipUnlessFeatureFlagEnabled,
   skipUnlessEnabled,
-  FEATURE_MANAGE_OBLIGATIONS,
-  FEATURE_SHOW_PRNS_ON_CDP,
   FEATURE_SHOW_MULTI_YEAR_OBLIGATIONS
 } from '../utils/environment-features.js'
 import {
@@ -75,7 +73,7 @@ function expectBackToTheSearch(back, { searchUrl, noteUrl, lang }) {
   expect(back.searchParams.has('returnUrl')).toBe(false)
 }
 
-// With Packaging's ShowPrnsOnCdp on, every note on the search opens on CDP,
+// Every note on the search opens on CDP,
 // whatever its status, cancelled included. The notes are found by their status
 // tag, not by the from=search marker, so a link that loses the marker, or a note
 // left on Packaging, fails rather than being skipped.
@@ -100,17 +98,10 @@ async function findANoteOpenedOnCdp(page) {
   const onCdp = hrefs.filter((href) =>
     CDP_NOTE_PATH.test(new URL(href).pathname)
   )
-  if (onCdp.length === 0) {
-    expect(
-      isFeatureFlagEnabled(FEATURE_SHOW_PRNS_ON_CDP),
-      `FEATURE_SHOW_PRNS_ON_CDP is on, but the search's notes open on Packaging: ${hrefs[0]}`
-    ).toBe(false)
-    await reportSkippedSteps(
-      'open a note from the search and go Back to the search',
-      `The search's notes open on Packaging (ShowPrnsOnCdp off): ${hrefs[0]}`
-    )
-    return null
-  }
+  expect(
+    onCdp.length,
+    `The search's notes open on Packaging, not CDP: ${hrefs[0]}`
+  ).toBeGreaterThan(0)
   /* eslint-enable playwright/no-conditional-in-test */
 
   for (const href of hrefs) {
@@ -175,7 +166,6 @@ for (const { account, label, authFile } of ACCOUNTS) {
     test.use({ storageState: path.join(AUTH_DIR, authFile) })
 
     test.beforeEach(() => {
-      skipUnlessFeatureFlagEnabled(FEATURE_MANAGE_OBLIGATIONS)
       skipUnlessEnabled(
         !usesPackagingEntryPoint(),
         'The links are on the CDP obligations pages, opened directly'
@@ -256,7 +246,6 @@ for (const { account, label, authFile } of ACCOUNTS) {
     test.use({ storageState: path.join(AUTH_DIR, authFile) })
 
     test.beforeEach(() => {
-      skipUnlessFeatureFlagEnabled(FEATURE_MANAGE_OBLIGATIONS)
       skipUnlessFeatureFlagEnabled(FEATURE_SHOW_MULTI_YEAR_OBLIGATIONS)
       skipUnlessEnabled(
         usesPackagingEntryPoint(),

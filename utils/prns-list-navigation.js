@@ -6,7 +6,7 @@ import {
   getProducerPrnsUrl,
   getWasteObligationsFrontendBaseUrl
 } from './journey-entry-point.js'
-import { skipUnlessPrnsEnabled } from './environment-features.js'
+import { expectPrnsListShown } from './environment-features.js'
 
 function producerPrnsListUrl(year) {
   return new URL(
@@ -23,7 +23,7 @@ function csoPrnsListUrl(year) {
 }
 
 async function expectPrnsListLoaded(prnsListPage) {
-  await skipUnlessPrnsEnabled(prnsListPage)
+  await expectPrnsListShown(prnsListPage)
 
   await test.step('check the PRNs page loads', async () => {
     await prnsListPage.expectLoaded()

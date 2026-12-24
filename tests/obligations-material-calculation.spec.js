@@ -1,11 +1,7 @@
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { test, expect } from '../fixtures/pages.fixture.js'
-import {
-  skipUnlessFeatureFlagEnabled,
-  skipUnlessEnabled,
-  FEATURE_MANAGE_OBLIGATIONS
-} from '../utils/environment-features.js'
+import { skipUnlessEnabled } from '../utils/environment-features.js'
 import {
   getObligationsUrl,
   getWasteObligationsFrontendBaseUrl,
@@ -95,7 +91,6 @@ for (const { account, label, authFile } of ACCOUNTS) {
     test.use({ storageState: path.join(AUTH_DIR, authFile) })
 
     test.beforeEach(() => {
-      skipUnlessFeatureFlagEnabled(FEATURE_MANAGE_OBLIGATIONS)
       skipUnlessEnabled(
         !usesPackagingEntryPoint(),
         'The material calculation pages are reached from the CDP obligations page'

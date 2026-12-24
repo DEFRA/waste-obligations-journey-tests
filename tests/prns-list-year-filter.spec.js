@@ -1,7 +1,6 @@
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { test, expect } from '../fixtures/pages.fixture.js'
-import { skipUnlessPrnsConfigured } from '../utils/environment-features.js'
 import {
   getObligationsUrl,
   getPrnsListUrl,
@@ -69,9 +68,7 @@ for (const { account, label, authFile } of ACCOUNTS) {
     const listUrl = (year, params = {}) =>
       frontendUrl(getPrnsListUrl(account, year), params)
 
-    test.beforeEach(() => {
-      skipUnlessPrnsConfigured()
-    })
+    test.beforeEach(() => {})
 
     test('the obligations count equals the list total for the year', async ({
       page,
@@ -203,7 +200,6 @@ for (const { account, label, authFile } of ACCOUNTS) {
       frontendUrl(getPrnsListUrl(account, year), { pageSize: PAGE_SIZE })
 
     test.beforeEach(() => {
-      skipUnlessPrnsConfigured()
       // Local seeds the notes into the database; CI's WireMock lists carry them. A deployed target has neither.
       test.skip(
         !requireSeededData,

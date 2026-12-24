@@ -12,11 +12,9 @@ import {
 import { logJourney } from '../utils/journey-log.js'
 import { reportSkippedSteps } from '../utils/skipped-steps.js'
 import {
-  skipUnlessPrnsConfigured,
-  skipUnlessPrnsEnabled,
-  skipUnlessPrnsSignInOffered,
-  usesMultiYearObligations,
-  usesShowPrnsOnCdp
+  expectPrnsListShown,
+  expectPrnsSignInOffered,
+  usesMultiYearObligations
 } from '../utils/environment-features.js'
 import { getOrgId, listAwaitingPrns } from '../utils/waste-obligations-api.js'
 import {
@@ -43,8 +41,6 @@ test.describe('Compliance scheme PRNs list (CSO)', () => {
     prnsListPage,
     prnPage
   }) => {
-    skipUnlessPrnsConfigured()
-
     // ENVIRONMENT identifies the target, independently of the browser entry point.
     // The shared Docker action sets local; deployed targets default to tst.
     const requirePrnData = process.env.ENVIRONMENT === 'local'
@@ -89,7 +85,7 @@ test.describe('Compliance scheme PRNs list (CSO)', () => {
     })
 
     if (!packaging) {
-      await skipUnlessPrnsSignInOffered(page)
+      await expectPrnsSignInOffered(page)
     }
 
     await test.step('sign in as the compliance scheme', async () => {
@@ -126,20 +122,11 @@ test.describe('Compliance scheme PRNs list (CSO)', () => {
         })
       }
 
-      if (usesShowPrnsOnCdp()) {
-        await test.step(`open the CDP PRNs list from Azure obligations for ${YEAR}`, async () => {
-          await obligationsPage.openWasteObligationsPrns()
-        })
-      } else {
-        await reportSkippedSteps(
-          'Azure CDP PRNs link',
-          'FEATURE_SHOW_PRNS_ON_CDP is false for this environment; entered the PRNs page directly for ' +
-            YEAR
-        )
-        await prnsListPage.goto(prnsUrl.toString())
-      }
+      await test.step(`open the CDP PRNs list from Azure obligations for ${YEAR}`, async () => {
+        await obligationsPage.openWasteObligationsPrns()
+      })
 
-      await skipUnlessPrnsSignInOffered(page)
+      await expectPrnsSignInOffered(page)
       await submitB2CCredentialsIfNeeded(
         page,
         requireEnv('EPR_CSO_USER_EMAIL'),
@@ -153,7 +140,7 @@ test.describe('Compliance scheme PRNs list (CSO)', () => {
       )
     }
 
-    await skipUnlessPrnsEnabled(prnsListPage)
+    await expectPrnsListShown(prnsListPage)
 
     await test.step('check the CDP PRNs page loads', async () => {
       await prnsListPage.expectLoaded()

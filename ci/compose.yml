@@ -14,14 +14,14 @@ services:
   # Retry counts retain each service's previous overall readiness allowance.
   mongodb:
     image: mongo:7.0.24
-    command: ["mongod", "--replSet", "rs0", "--bind_ip_all"]
+    command: ['mongod', '--replSet', 'rs0', '--bind_ip_all']
     healthcheck:
       test:
         [
-          "CMD",
-          "mongosh",
-          "--quiet",
-          "--eval",
+          'CMD',
+          'mongosh',
+          '--quiet',
+          '--eval',
           "try { rs.status().ok } catch (e) { rs.initiate({_id:'rs0',members:[{_id:0,host:'mongodb:27017'}]}).ok }"
         ]
       interval: 2s
@@ -33,7 +33,7 @@ services:
   redis:
     image: redis:7.2.3-alpine3.18
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ['CMD', 'redis-cli', 'ping']
       interval: 2s
       timeout: 3s
       retries: 13
@@ -41,7 +41,7 @@ services:
   floci:
     image: floci/floci:latest
     healthcheck:
-      test: ["CMD", "/usr/local/bin/healthcheck.sh"]
+      test: ['CMD', '/usr/local/bin/healthcheck.sh']
       interval: 2s
       timeout: 5s
       retries: 25
@@ -56,20 +56,24 @@ services:
     # Published for the journey runner, which resets the accept scenario through
     # the admin API between runs (WIREMOCK_ADMIN_URL).
     ports:
-      - "${WIREMOCK_HOST_PORT:-9092}:80"
+      - '${WIREMOCK_HOST_PORT:-9092}:80'
     volumes:
       - ${CI_STACK_RUNTIME_DIR:?CI_STACK_RUNTIME_DIR must identify the generated CI stack directory}/wiremock:/app/__admin/mappings:ro
     command:
       [
-        "--ReadStaticMappings",
-        "true",
-        "--WatchStaticMappingsInSubdirectories",
-        "true",
-        "--WireMockLogger",
-        "WireMockConsoleLogger"
+        '--ReadStaticMappings',
+        'true',
+        '--WatchStaticMappingsInSubdirectories',
+        'true',
+        '--WireMockLogger',
+        'WireMockConsoleLogger'
       ]
     healthcheck:
-      test: ["CMD-SHELL", "timeout 1 bash -c 'cat < /dev/null > /dev/tcp/127.0.0.1/80'"]
+      test:
+        [
+          'CMD-SHELL',
+          "timeout 1 bash -c 'cat < /dev/null > /dev/tcp/127.0.0.1/80'"
+        ]
       interval: 2s
       timeout: 5s
       retries: 25
@@ -87,7 +91,7 @@ services:
     volumes:
       - ./generate-waste-organisations-mappings.mjs:/generate.mjs:ro
       - ${CI_STACK_RUNTIME_DIR:?CI_STACK_RUNTIME_DIR must identify the generated CI stack directory}/wiremock:/output
-    entrypoint: ["node", "/generate.mjs"]
+    entrypoint: ['node', '/generate.mjs']
 
   waste-obligations:
     image: ${WASTE_OBLIGATIONS_IMAGE:-defradigital/waste-obligations:latest}
@@ -109,9 +113,9 @@ services:
       AWS_DEFAULT_REGION: eu-west-2
       AWS_ACCESS_KEY_ID: test
       AWS_SECRET_ACCESS_KEY: test
-      AWS_EMF_ENABLED: "false"
+      AWS_EMF_ENABLED: 'false'
       AWS_EMF_ENVIRONMENT: Local
-      AnalyticsAuditEventProcessor__ProcessingEnabled: "true"
+      AnalyticsAuditEventProcessor__ProcessingEnabled: 'true'
       AnalyticsAuditEventProcessor__ProcessName: analytics
       AnalyticsAuditEventProcessor__TopicArn: arn:aws:sns:eu-west-2:000000000000:waste_obligations_analytics_events
       AnalyticsAuditEventProcessor__PollIntervalSeconds: 1
@@ -141,9 +145,9 @@ services:
       GovukNotify__BaseAddress: http://wiremock/
       GovukNotify__ApiKey: ${GOVUK_NOTIFY_API_KEY:?GOVUK_NOTIFY_API_KEY must be set}
     ports:
-      - "${WASTE_OBLIGATIONS_HOST_PORT:-8007}:8080"
+      - '${WASTE_OBLIGATIONS_HOST_PORT:-8007}:8080'
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      test: ['CMD', 'curl', '-f', 'http://localhost:8080/health']
       interval: 2s
       timeout: 5s
       retries: 25
@@ -163,13 +167,11 @@ services:
     environment:
       PORT: 3000
       NODE_ENV: production
-      FEATURE_SHOW_PRNS: "true"
-      FEATURE_MANAGE_OBLIGATIONS: "true"
       # Empty unless the run sets JOURNEY_NOW: the frontend then starts at that time.
       STARTUP_UTC_TIMESTAMP_OVERRIDE: ${JOURNEY_NOW:-}
       REDIS_HOST: redis
-      REDIS_TLS: "false"
-      USE_SINGLE_INSTANCE_CACHE: "true"
+      REDIS_TLS: 'false'
+      USE_SINGLE_INSTANCE_CACHE: 'true'
       WASTE_ORGANISATIONS_API_BASE_URL: http://wiremock/
       WASTE_ORGANISATIONS_API_AUTH_MODE: basic
       WASTE_ORGANISATIONS_API_CLIENT_ID: waste-obligations-frontend
@@ -199,13 +201,19 @@ services:
       AZURE_AD_B2C_POST_LOGOUT_REDIRECT_PATH: /signed-out
       AUTH_COOKIE_PASSWORD: secret-password-must-be-at-least-32-characters-long
       AUTH_ALLOWED_HOSTS: localhost
-      AUTH_COOKIE_SECURE: "true"
+      AUTH_COOKIE_SECURE: 'true'
       SESSION_COOKIE_PASSWORD: the-password-must-be-at-least-32-characters-long
-      SESSION_COOKIE_SECURE: "true"
+      SESSION_COOKIE_SECURE: 'true'
       GOOGLE_TAG_MANAGER_KEY: GTM-TEST0001
       GOOGLE_ANALYTICS_MEASUREMENT_ID: G-TEST000001
     healthcheck:
-      test: ["CMD", "node", "-e", "require('net').connect({host:'127.0.0.1', port:3000}).once('connect', () => process.exit(0)).once('error', () => process.exit(1))"]
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "require('net').connect({host:'127.0.0.1', port:3000}).once('connect', () => process.exit(0)).once('error', () => process.exit(1))"
+        ]
       interval: 2s
       timeout: 3s
       retries: 30
@@ -219,12 +227,13 @@ services:
       waste-obligations-frontend:
         condition: service_healthy
     environment:
-      AWS_EMF_ENABLED: "false"
+      AWS_EMF_ENABLED: 'false'
       PORT: 8085
       ReverseProxy__Clusters__ManageRecyclingObligations__Destinations__Primary__Address: http://waste-obligations-frontend:3000/
       ReverseProxy__Clusters__WasteSubmitRegPackaging__Destinations__Primary__Address: http://wiremock:80/
     healthcheck:
-      test: ["CMD", "curl", "--fail", "--silent", "http://localhost:8085/health"]
+      test:
+        ['CMD', 'curl', '--fail', '--silent', 'http://localhost:8085/health']
       interval: 2s
       timeout: 5s
       retries: 30
@@ -237,12 +246,16 @@ services:
       packaging-waste-proxy:
         condition: service_healthy
     ports:
-      - "${WASTE_OBLIGATIONS_FRONTEND_HOST_PORT:-8015}:443"
+      - '${WASTE_OBLIGATIONS_FRONTEND_HOST_PORT:-8015}:443'
     volumes:
       - ./waste-obligations-frontend-proxy.conf:/etc/nginx/nginx.conf:ro
       - ${CI_STACK_RUNTIME_DIR:?CI_STACK_RUNTIME_DIR must identify the generated CI stack directory}/certs:/certs:ro
     healthcheck:
-      test: ["CMD-SHELL", "wget --quiet --tries=1 --spider --no-check-certificate https://127.0.0.1/health"]
+      test:
+        [
+          'CMD-SHELL',
+          'wget --quiet --tries=1 --spider --no-check-certificate https://127.0.0.1/health'
+        ]
       interval: 2s
       timeout: 3s
       retries: 30

@@ -1,5 +1,4 @@
 import { expect, test } from '../fixtures/pages.fixture.js'
-import { skipUnlessPrnsConfigured } from './environment-features.js'
 import {
   getOrgId,
   listAcceptedPrns,
@@ -129,8 +128,6 @@ export function defineMultipleSelectionJourneys({
       prnsListPage,
       prnsCheckSelectionPage
     }) => {
-      skipUnlessPrnsConfigured()
-
       const prns =
         await test.step('find a PRN awaiting acceptance for each material', async () =>
           findStandardSelectablePrnsByMaterial(
@@ -225,8 +222,6 @@ export function defineMultipleSelectionJourneys({
       prnPage,
       prnsCheckSelectionPage
     }) => {
-      skipUnlessPrnsConfigured()
-
       const { Paper: paper } =
         await test.step('find a paper/board PRN awaiting acceptance', async () =>
           findStandardSelectablePrnsByMaterial(
@@ -305,8 +300,6 @@ export function defineMultipleSelectionJourneys({
       prnsCheckSelectionPage,
       prnsAcceptedSelectionPage
     }) => {
-      skipUnlessPrnsConfigured()
-
       const orgId = getOrgId(account)
       const numbers = ACCEPT_JOURNEY_PRN_NUMBERS[account]
 

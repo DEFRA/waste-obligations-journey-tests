@@ -5,10 +5,7 @@ import {
   seedAwaitingPrns,
   seedRejectedPrns
 } from '../utils/awaiting-prns.js'
-import {
-  expectSeededOnLocal,
-  skipUnlessPrnsConfigured
-} from '../utils/environment-features.js'
+import { expectSeededOnLocal } from '../utils/environment-features.js'
 import {
   getOrgId,
   listAcceptedPrns,
@@ -74,8 +71,6 @@ for (const { account, label, storageState, prnType } of PRN_ACCOUNTS) {
       request,
       prnPage
     }) => {
-      skipUnlessPrnsConfigured()
-
       const prn = (await listAwaitingPrns(request, getOrgId(account))).find(
         (candidate) => noteType(candidate) === prnType
       )
@@ -101,8 +96,6 @@ for (const { account, label, storageState, prnType } of PRN_ACCOUNTS) {
       request,
       prnPage
     }) => {
-      skipUnlessPrnsConfigured()
-
       const prn = (await listAcceptedPrns(request, getOrgId(account))).find(
         (candidate) => noteType(candidate) === prnType
       )
@@ -132,8 +125,6 @@ for (const { account, label, storageState, prnType } of PRN_ACCOUNTS) {
       request,
       prnPage
     }) => {
-      skipUnlessPrnsConfigured()
-
       const prn = (await listRejectedPrns(request, getOrgId(account))).find(
         (candidate) =>
           noteType(candidate) === prnType && candidate.status === 'Rejected'
@@ -161,8 +152,6 @@ for (const { account, label, storageState, prnType } of PRN_ACCOUNTS) {
       request,
       prnPage
     }) => {
-      skipUnlessPrnsConfigured()
-
       const prn = (await listCancelledPrns(request, getOrgId(account))).find(
         (candidate) => candidate.status === 'Cancelled'
       )
@@ -198,7 +187,6 @@ test.describe('PRN PDF download: acceptance confirmation (DP, changes data)', ()
     request,
     prnPage
   }) => {
-    skipUnlessPrnsConfigured()
     test.skip(
       process.env.JOURNEY_ACCEPT_PRN !== 'true',
       'Accepts a note: set JOURNEY_ACCEPT_PRN=true on LOCAL and reset the seeded notes afterwards'
