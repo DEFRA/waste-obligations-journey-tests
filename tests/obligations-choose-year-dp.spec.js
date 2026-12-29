@@ -8,10 +8,7 @@ import {
 } from '../utils/journey-entry-point.js'
 import { getOrgId } from '../utils/waste-obligations-api.js'
 import { reportSkippedSteps } from '../utils/skipped-steps.js'
-import {
-  skipUnlessDeclarationsSubmittable,
-  usesMultiYearObligations
-} from '../utils/environment-features.js'
+import { skipUnlessDeclarationsSubmittable } from '../utils/environment-features.js'
 import {
   findOnlySubmittedDeclaration,
   resetOrgDeclarations
@@ -53,30 +50,18 @@ test.describe('Manage recycling obligations - certificate for a year (DP)', () =
     // eslint-disable-next-line playwright/no-conditional-in-test -- entry point: Packaging sign-in or direct CDP route differently
     if (packaging) {
       await landingPage.expectLoaded()
-      // eslint-disable-next-line playwright/no-conditional-in-test -- year selection exists only with the multi-year flag on
-      if (usesMultiYearObligations()) {
-        await test.step('open year selection from Azure account home', async () => {
-          await landingPage.goToChooseYear()
-          await landingPage.expectChooseYearOpened()
-          await chooseYearPage.expectLoaded()
-        })
 
-        await test.step(`select ${YEAR} and check the obligations page`, async () => {
-          await chooseYearPage.selectYear(YEAR)
-          await chooseYearPage.clickContinue()
-          await obligationsPage.expectLoadedForYear(YEAR)
-        })
-      } else {
-        await reportSkippedSteps(
-          'Azure choose a year',
-          'FEATURE_SHOW_MULTI_YEAR_OBLIGATIONS is false for this environment'
-        )
+      await test.step('open year selection from Azure account home', async () => {
+        await landingPage.goToChooseYear()
+        await landingPage.expectChooseYearOpened()
+        await chooseYearPage.expectLoaded()
+      })
 
-        await test.step('open obligations from Azure account home', async () => {
-          await landingPage.goToObligations()
-          await obligationsPage.expectLoaded()
-        })
-      }
+      await test.step(`select ${YEAR} and check the obligations page`, async () => {
+        await chooseYearPage.selectYear(YEAR)
+        await chooseYearPage.clickContinue()
+        await obligationsPage.expectLoadedForYear(YEAR)
+      })
 
       await test.step('submit the certificate from the empty-year card', async () => {
         await obligationsPage.expectSubmitCardVisible()

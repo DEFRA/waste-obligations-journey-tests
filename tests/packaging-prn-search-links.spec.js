@@ -3,9 +3,7 @@ import { fileURLToPath } from 'node:url'
 import { test, expect } from '../fixtures/pages.fixture.js'
 import {
   isFeatureFlagEnabled,
-  skipUnlessFeatureFlagEnabled,
-  skipUnlessEnabled,
-  FEATURE_SHOW_MULTI_YEAR_OBLIGATIONS
+  skipUnlessEnabled
 } from '../utils/environment-features.js'
 import {
   getComplianceRecordUrl,
@@ -246,7 +244,6 @@ for (const { account, label, authFile } of ACCOUNTS) {
     test.use({ storageState: path.join(AUTH_DIR, authFile) })
 
     test.beforeEach(() => {
-      skipUnlessFeatureFlagEnabled(FEATURE_SHOW_MULTI_YEAR_OBLIGATIONS)
       skipUnlessEnabled(
         usesPackagingEntryPoint(),
         'The journey starts at Packaging account home'

@@ -14,8 +14,7 @@ import { logJourney } from '../utils/journey-log.js'
 import { reportSkippedSteps } from '../utils/skipped-steps.js'
 import {
   expectPrnsListShown,
-  expectPrnsSignInOffered,
-  usesMultiYearObligations
+  expectPrnsSignInOffered
 } from '../utils/environment-features.js'
 import { getOrgId, listAwaitingPrns } from '../utils/waste-obligations-api.js'
 
@@ -103,29 +102,18 @@ test.describe('Producer PRNs list (DP)', () => {
 
     if (packaging) {
       await landingPage.expectLoaded()
-      if (usesMultiYearObligations()) {
-        await test.step('open year selection from Azure account home', async () => {
-          await landingPage.goToChooseYear()
-          await landingPage.expectChooseYearOpened()
-          await chooseYearPage.expectLoaded()
-        })
 
-        await test.step(`select ${YEAR} and check the obligations page`, async () => {
-          await chooseYearPage.selectYear(YEAR)
-          await chooseYearPage.clickContinue()
-          await obligationsPage.expectLoadedForYear(YEAR)
-        })
-      } else {
-        await reportSkippedSteps(
-          'Azure choose a year',
-          'FEATURE_SHOW_MULTI_YEAR_OBLIGATIONS is false for this environment'
-        )
+      await test.step('open year selection from Azure account home', async () => {
+        await landingPage.goToChooseYear()
+        await landingPage.expectChooseYearOpened()
+        await chooseYearPage.expectLoaded()
+      })
 
-        await test.step('open obligations from Azure account home', async () => {
-          await landingPage.goToObligations()
-          await obligationsPage.expectLoaded()
-        })
-      }
+      await test.step(`select ${YEAR} and check the obligations page`, async () => {
+        await chooseYearPage.selectYear(YEAR)
+        await chooseYearPage.clickContinue()
+        await obligationsPage.expectLoadedForYear(YEAR)
+      })
 
       await test.step(`open the CDP PRNs list from Azure obligations for ${YEAR}`, async () => {
         await obligationsPage.openWasteObligationsPrns()

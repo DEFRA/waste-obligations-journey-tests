@@ -100,9 +100,8 @@ private backend access.
   an explicit `SKIPPED STEPS` message with the reason.
 - Observe the runner flags for the target environment. Skip the whole scenario,
   with a recorded reason, when a required flag is explicitly false. Omit only
-  steps the environment is not configured to show, such as Azure year selection
-  when `FEATURE_SHOW_MULTI_YEAR_OBLIGATIONS` is false. A missing page or tile
-  when the flag is enabled is a failure, not a skip.
+  steps the environment is not configured to show. A missing page or tile when
+  the flag is enabled is a failure, not a skip.
 - The certificate-for-year and PRNs-list scenarios use this combined approach.
   Each scenario enters its own CDP destination directly in CI. Certificate-for-year
   resets the org's declarations for that year, submits a new certificate, then
@@ -134,10 +133,9 @@ private backend access.
 Feature configuration is part of making a journey executable. Identify which
 service owns each flag and where it must be configured:
 
-| Example flag                          | Owner                      | Configuration to consider                                                                                                                                                                                                                      |
-| ------------------------------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `FEATURE_SHOW_MULTI_YEAR_OBLIGATIONS` | Azure Packaging frontend   | Maps to `FeatureManagement__ShowMultiYearObligations`. Chooses the Azure year-selection path vs the single-year obligations link. A missing tile for the configured path fails.                                                                |
-| `FEATURE_ANALYTICS`                   | Waste Obligations frontend | True when `GOOGLE_TAG_MANAGER_KEY` or `GOOGLE_ANALYTICS_MEASUREMENT_ID` is set on the frontend. Enabled in CI Compose, the CI runner, and Dev/Test Portal config. Explicit `false` skips cookie/GA journeys; otherwise a missing banner fails. |
+| Example flag        | Owner                      | Configuration to consider                                                                                                                                                                                                                      |
+| ------------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `FEATURE_ANALYTICS` | Waste Obligations frontend | True when `GOOGLE_TAG_MANAGER_KEY` or `GOOGLE_ANALYTICS_MEASUREMENT_ID` is set on the frontend. Enabled in CI Compose, the CI runner, and Dev/Test Portal config. Explicit `false` skips cookie/GA journeys; otherwise a missing banner fails. |
 
 A test-runner environment variable does not automatically configure a target
 service. Check the service's actual configuration names and behavior. Document

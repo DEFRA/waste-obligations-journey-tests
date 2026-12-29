@@ -1,10 +1,6 @@
 import { expect } from '@playwright/test'
 import { BasePage } from './base-page.js'
 import {
-  FEATURE_SHOW_MULTI_YEAR_OBLIGATIONS,
-  isFeatureFlagEnabled
-} from '../utils/environment-features.js'
-import {
   getJourneyStartPath,
   usesPackagingEntryPoint
 } from '../utils/journey-entry-point.js'
@@ -14,12 +10,7 @@ export class LandingPage extends BasePage {
   constructor(page) {
     super(page)
     this.path = '/report-data'
-    this.manageObligationsLink = page.getByRole('link', {
-      name: /manage your \d{4} recycling/i
-    })
-    // Shown instead of manageObligationsLink when ShowMultiYearObligations is
-    // enabled: no year in the link text, since the year is chosen on the next
-    // page rather than being known up front.
+    // No year in the link text: the year is chosen on the next page.
     this.manageRecyclingObligationsLink = page.getByRole('link', {
       name: /^manage recycling obligations$/i
     })
@@ -34,19 +25,7 @@ export class LandingPage extends BasePage {
   }
 
   async expectLoaded() {
-    // Only one of these renders, depending on ShowMultiYearObligations.
-    await expect(
-      this.manageObligationsLink.or(this.manageRecyclingObligationsLink)
-    ).toBeVisible()
-  }
-
-  async goToObligations() {
-    if (!usesPackagingEntryPoint()) {
-      throw new Error(
-        'The waste-obligations entry point opens the CSOC about page directly.'
-      )
-    }
-    await this.manageObligationsLink.click()
+    await expect(this.manageRecyclingObligationsLink).toBeVisible()
   }
 
   async goToChooseYear() {
@@ -74,21 +53,13 @@ export class LandingPage extends BasePage {
     )
   }
 
-  // Follows FEATURE_SHOW_MULTI_YEAR_OBLIGATIONS. A missing tile is a failure,
-  // not a skipped feature. Returns true when Azure year selection was used.
+  // Opens the year's obligations page through Choose a year.
   async openObligations(chooseYearPage, obligationsPage, year) {
-    if (isFeatureFlagEnabled(FEATURE_SHOW_MULTI_YEAR_OBLIGATIONS)) {
-      await this.goToChooseYear()
-      await this.expectChooseYearOpened()
-      await chooseYearPage.expectLoaded()
-      await chooseYearPage.selectYear(year)
-      await chooseYearPage.clickContinue()
-      await obligationsPage.expectLoadedForYear(year)
-      return true
-    }
-
-    await this.goToObligations()
-    await obligationsPage.expectLoaded()
-    return false
+    await this.goToChooseYear()
+    await this.expectChooseYearOpened()
+    await chooseYearPage.expectLoaded()
+    await chooseYearPage.selectYear(year)
+    await chooseYearPage.clickContinue()
+    await obligationsPage.expectLoadedForYear(year)
   }
 }

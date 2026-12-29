@@ -1,5 +1,4 @@
 import { expect, test } from '@playwright/test'
-import { usesPackagingEntryPoint } from './journey-entry-point.js'
 import { canSubmitDeclarations } from './journey-clock.js'
 
 export const ANALYTICS_ACCEPT_BUTTON_NAME =
@@ -8,8 +7,6 @@ export const ANALYTICS_ACCEPT_BUTTON_NAME =
 export const PAGE_NOT_FOUND_HEADING =
   /page not found|heb ddod o hyd i['’]r dudalen/i
 
-export const FEATURE_SHOW_MULTI_YEAR_OBLIGATIONS =
-  'FEATURE_SHOW_MULTI_YEAR_OBLIGATIONS'
 export const FEATURE_ANALYTICS = 'FEATURE_ANALYTICS'
 
 export function skipUnlessEnabled(enabled, reason) {
@@ -87,13 +84,6 @@ export async function expectPrnsListShown(prnsListPage) {
     .or(notFound)
     .waitFor({ state: 'visible', timeout: 15_000 })
   await expect(notFound, 'The PRNs page was not found').toBeHidden()
-}
-
-export function usesMultiYearObligations() {
-  return (
-    usesPackagingEntryPoint() &&
-    isFeatureFlagEnabled(FEATURE_SHOW_MULTI_YEAR_OBLIGATIONS)
-  )
 }
 
 // The waste-obligations API runs on the real date and only takes a declaration
