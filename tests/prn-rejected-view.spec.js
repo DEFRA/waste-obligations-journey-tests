@@ -52,7 +52,7 @@ for (const { account, label, storageState, prnType } of PRN_ACCOUNTS) {
           (url) =>
             url.pathname.endsWith('/prns') && !url.searchParams.has('year')
         )
-        await prnsListPage.expectLoaded()
+        await prnsListPage.expectLoadedForYear(year)
       })
     })
   })

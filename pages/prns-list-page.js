@@ -332,4 +332,11 @@ export class PrnsListPage extends BasePage {
   async expectLoaded() {
     await expect(this.heading).toBeVisible()
   }
+
+  // The year is kept in the session, not the address, so the heading shows it.
+  async expectLoadedForYear(year) {
+    await expect(this.heading).toHaveText(
+      new RegExp(`^accept or reject prns and perns for ${year}$`, 'i')
+    )
+  }
 }
