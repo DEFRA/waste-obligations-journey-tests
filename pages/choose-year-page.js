@@ -37,6 +37,17 @@ export class ChooseYearPage extends BasePage {
       .check()
   }
 
+  async expectYearSelected(year) {
+    await expect(
+      this.page.getByRole('radio', { name: String(year), exact: true })
+    ).toBeChecked()
+  }
+
+  async expectNoYearSelected() {
+    await expect(this.page.getByRole('radio').first()).toBeVisible()
+    await expect(this.page.getByRole('radio', { checked: true })).toHaveCount(0)
+  }
+
   async clickContinue() {
     await this.continueButton.click()
   }
