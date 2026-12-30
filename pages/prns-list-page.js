@@ -31,19 +31,27 @@ export async function selectAndWaitForNavigation(
   ])
 }
 
-export async function clickAndWaitForNavigation(page, link) {
-  const targetUrl = new URL(
-    await link.getAttribute('href'),
-    page.url()
-  ).toString()
+// The service keeps the year and language in the session and removes them from
+// the address, so a link that carries them lands on the same address without them.
+function withoutYearAndLanguage(url) {
+  const address = new URL(url)
+  address.searchParams.delete('year')
+  address.searchParams.delete('lang')
+  return address.toString()
+}
 
-  if (targetUrl === new URL(page.url()).toString()) {
+export async function clickAndWaitForNavigation(page, link) {
+  const targetUrl = withoutYearAndLanguage(
+    new URL(await link.getAttribute('href'), page.url())
+  )
+
+  if (targetUrl === withoutYearAndLanguage(page.url())) {
     await link.click()
     return
   }
 
   await Promise.all([
-    page.waitForURL((url) => url.toString() === targetUrl, {
+    page.waitForURL((url) => withoutYearAndLanguage(url) === targetUrl, {
       waitUntil: 'load'
     }),
     link.click()
@@ -323,5 +331,12 @@ export class PrnsListPage extends BasePage {
 
   async expectLoaded() {
     await expect(this.heading).toBeVisible()
+  }
+
+  // The year is kept in the session, not the address, so the heading shows it.
+  async expectLoadedForYear(year) {
+    await expect(this.heading).toHaveText(
+      new RegExp(`^accept or reject prns and perns for ${year}$`, 'i')
+    )
   }
 }

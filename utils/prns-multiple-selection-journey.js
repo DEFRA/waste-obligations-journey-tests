@@ -393,7 +393,11 @@ export function defineMultipleSelectionJourneys({
         await prnsAcceptedSelectionPage.openObligationsProgress(YEAR)
         await obligationsPage.expectLoadedForYear(YEAR)
         await expect(page).toHaveURL(
-          (url) => `${url.pathname}${url.search}` === obligationsPath(YEAR)
+          // The year is kept in the session, not in the address
+          (url) =>
+            url.pathname === new URL(obligationsPath(YEAR), url).pathname &&
+            !url.searchParams.has('year') &&
+            !url.searchParams.has('lang')
         )
       })
 
