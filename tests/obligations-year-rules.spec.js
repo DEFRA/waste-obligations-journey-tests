@@ -31,6 +31,18 @@ function cdpObligationsUrl(account, year) {
   ).toString()
 }
 
+// The frontend keeps the year in use in the session, and earlier tests in
+// this file leave 2025 there. Opening the current year first makes it the
+// year in use, so a year that cannot be chosen falls back to it.
+async function useCurrentYear(page, obligationsPage, account) {
+  const currentYear = getComplianceYear()
+
+  await page.goto(cdpObligationsUrl(account, currentYear), { timeout: 60_000 })
+  await obligationsPage.expectLoadedForYear(currentYear)
+
+  return currentYear
+}
+
 for (const { account, label, authFile } of ACCOUNTS) {
   test.describe(`Obligations year rules - ${label}`, () => {
     test.use({ storageState: path.join(AUTH_DIR, authFile) })
@@ -111,11 +123,11 @@ for (const { account, label, authFile } of ACCOUNTS) {
       })
     })
 
-    test('a year beyond next year opens the current year', async ({
+    test('a year beyond next year is ignored and the current year stays in use', async ({
       page,
       obligationsPage
     }) => {
-      const currentYear = getComplianceYear()
+      const currentYear = await useCurrentYear(page, obligationsPage, account)
 
       await page.goto(cdpObligationsUrl(account, currentYear + 2), {
         timeout: 60_000
@@ -130,7 +142,7 @@ for (const { account, label, authFile } of ACCOUNTS) {
       request,
       obligationsPage
     }) => {
-      const currentYear = getComplianceYear()
+      const currentYear = await useCurrentYear(page, obligationsPage, account)
       const nextYear = currentYear + 1
 
       await page.goto(cdpObligationsUrl(account, nextYear), { timeout: 60_000 })
