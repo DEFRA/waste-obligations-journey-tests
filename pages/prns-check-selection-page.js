@@ -56,15 +56,21 @@ export class PrnsCheckSelectionPage extends BasePage {
 
         return {
           heading: text(table.querySelector('caption')) || '',
-          rows: rows.slice(0, -1).map((row) => {
-            const cells = row.querySelectorAll('td')
-            return {
-              number: text(cells[0]?.querySelector('a')) || '',
-              issuedAt: text(cells[1]) || '',
-              issuer: text(cells[2]) || '',
-              tonnage: text(cells[3]) || ''
-            }
-          }),
+          // A note's row has its number link. On a narrow screen the page
+          // puts the note's remove button in a row of its own under it, and
+          // that row is in the table at every width (hidden on wider screens).
+          rows: rows
+            .slice(0, -1)
+            .filter((row) => row.querySelector('td a'))
+            .map((row) => {
+              const cells = row.querySelectorAll('td')
+              return {
+                number: text(cells[0]?.querySelector('a')) || '',
+                issuedAt: text(cells[1]) || '',
+                issuer: text(cells[2]) || '',
+                tonnage: text(cells[3]) || ''
+              }
+            }),
           totalLabel: text(totalRow?.querySelectorAll('td')[0]) || '',
           total: text(totalRow?.querySelectorAll('td')[1]) || ''
         }
